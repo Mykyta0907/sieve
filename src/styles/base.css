@@ -1,0 +1,100 @@
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import 'tailwindcss';
+
+/* Class-based dark mode: theme.ts toggles `dark` on <html>, dark is the default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    'IBM Plex Sans Variable', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+}
+
+@layer base {
+  body {
+    @apply min-h-svh bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-50;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-tight text-balance;
+  }
+
+  a {
+    @apply text-blue-600 underline decoration-blue-600/40 underline-offset-[0.18em] hover:decoration-current dark:text-blue-400 dark:decoration-blue-400/40;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-amber-500 rounded-sm;
+  }
+
+  ::selection {
+    @apply bg-amber-500/15;
+  }
+
+  ::placeholder {
+    @apply text-gray-500 dark:text-gray-400;
+    opacity: 1;
+  }
+
+  * {
+    scrollbar-color: var(--color-gray-400) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: var(--color-gray-600) transparent;
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+}
+
+@keyframes savebar-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Indeterminate stage progress — scaleX, not width, to stay off the layout thread. */
+@keyframes stage-run {
+  from {
+    transform: scaleX(0.45);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

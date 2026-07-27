@@ -1,0 +1,198 @@
+import { useSyncExternalStore } from 'react'
+import { api } from '../api/client'
+import { transport } from '../api/transport'
+import type {
+  ConnectionState,
+  CoverageState,
+  Job,
+  JobEvent,
+  Profile,
+  Resume,
+  ResumeSource,
+} from '../api/types'
+
+export interface Toast {
+  id: number
+  message: string
+  tone: 'neutral' | 'ok' | 'bad'
+  /** Optional single action, e.g. undo a dismissal. */
+  action?: { label: string; run: () => void }
+}
+
+export interface AppState {
+  jobs: Job[]
+  jobsLoaded: boolean
+  profile: Profile | null
+  resume: Resume | null
+  resumeLoaded: boolean
+  connection: ConnectionState
+  toasts: Toast[]
+}
+
+let state: AppState = {
+  jobs: [],
+  jobsLoaded: false,
+  profile: null,
+  resume: null,
+  resumeLoaded: false,
+  connection: transport.getState(),
+  toasts: [],
+}
+
+const listeners = new Set<() => void>()
+
+function set(patch: Partial<AppState>) {
+  state = { ...state, ...patch }
+  for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+const getSnapshot = () => state
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+}
+
+/* --------------------------------- toasts ---------------------------------- */
+
+let toastId = 0
+
+export function pushToast(
+  message: string,
+  tone: Toast['tone'] = 'neutral',
+  action?: Toast['action'],
+) {
+  const toast: Toast = { id: (toastId += 1), message, tone, action }
+  set({ toasts: [...state.toasts, toast] })
+  window.setTimeout(() => dismissToast(toast.id), action ? 7000 : 4200)
+}
+
+export function dismissToast(id: number) {
+  set({ toasts: state.toasts.filter((t) => t.id !== id) })
+}
+
+/* ------------------------------- job updates -------------------------------- */
+
+function upsertJob(job: Job) {
+  const index = state.jobs.findIndex((j) => j.posting.id === job.posting.id)
+  const jobs =
+    index === -1
+      ? [job, ...state.jobs]
+      : state.jobs.map((j, i) => (i === index ? job : j))
+  set({ jobs })
+}
+
+function patchJob(id: string, patch: Partial<Job>) {
+  set({
+    jobs: state.jobs.map((j) => (j.posting.id === id ? { ...j, ...patch } : j)),
+  })
+}
+
+function applyEvent(event: JobEvent) {
+  switch (event.type) {
+    case 'job.queued':
+      upsertJob(event.job)
+      break
+    case 'job.stage':
+      patchJob(event.jobId, { status: 'PROCESSING', stage: event.stage })
+      break
+    case 'job.done':
+      patchJob(event.jobId, {
+        status: 'DONE',
+        stage: undefined,
+        report: event.report,
+        error: undefined,
+      })
+      break
+    case 'job.failed':
+      patchJob(event.jobId, { status: 'FAILED', stage: undefined, error: event.error })
+      break
+    case 'job.auto_skipped':
+      patchJob(event.jobId, {
+        status: 'DONE',
+        stage: undefined,
+        autoSkipped: { ruleId: event.ruleId, ruleLabel: event.ruleLabel },
+      })
+      break
+  }
+}
+
+/* ---------------------------------- boot ------------------------------------ */
+
+let booted = false
+
+export async function boot() {
+  if (booted) return
+  booted = true
+
+  transport.subscribe(applyEvent)
+  transport.onStateChange((connection) => set({ connection }))
+
+  const [jobs, profile] = await Promise.all([api.listJobs(), api.getProfile()])
+  set({ jobs, profile, jobsLoaded: true })
+}
+
+export async function loadResume() {
+  if (state.resumeLoaded) return
+  const resume = await api.getResume()
+  set({ resume, resumeLoaded: true })
+}
+
+/* --------------------------------- actions ---------------------------------- */
+
+export async function submitPostings(input: string) {
+  const acks = await api.submit(input)
+  // The acks land before any worker output; the transport fills in the rest.
+  const jobs = await api.listJobs()
+  set({ jobs })
+  return acks
+}
+
+export async function retryJob(id: string) {
+  await api.retry(id)
+  patchJob(id, { status: 'QUEUED', error: undefined })
+}
+
+export async function setJobArchived(id: string, archived: boolean) {
+  await api.setArchived(id, archived)
+  patchJob(id, { archived })
+}
+
+export async function overrideCoverage(
+  jobId: string,
+  requirementId: string,
+  coverage: CoverageState,
+) {
+  await api.overrideCoverage(jobId, requirementId, coverage)
+}
+
+export async function saveProfile(profile: Profile) {
+  const saved = await api.saveProfile(profile)
+  const jobs = await api.listJobs()
+  set({ profile: saved, jobs })
+  return saved
+}
+
+export async function saveResume(text: string, source?: ResumeSource): Promise<Resume> {
+  const resume = await api.saveResume(text, source)
+  set({ resume, resumeLoaded: true })
+  return resume
+}
+
+/* -------------------------------- selectors --------------------------------- */
+
+export function selectVisibleJobs(jobs: Job[]): Job[] {
+  return jobs.filter((j) => !j.archived)
+}
+
+export function selectPending(jobs: Job[]): Job[] {
+  return jobs.filter((j) => j.status === 'QUEUED' || j.status === 'PROCESSING')
+}
+
+export function selectAnalysed(jobs: Job[]): Job[] {
+  return jobs.filter((j) => j.status === 'DONE' && j.report && !j.archived)
+}
