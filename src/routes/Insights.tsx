@@ -77,7 +77,7 @@ export function Insights() {
     <>
       <PageHead title={t('insights.title')} subtitle={t('insights.subtitle')} />
 
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start lg:items-center p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:border-gray-800">
+      <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start lg:items-center p-6 bg-white border border-gray-200 rounded-lg dark:bg-neutral-900 dark:border-neutral-800">
         <ScoreHero
           value={data.medianScore}
           tone={data.medianScore >= 78 ? 'ok' : data.medianScore >= 55 ? 'warn' : 'bad'}
@@ -86,13 +86,13 @@ export function Insights() {
         />
         <div className="flex flex-wrap gap-x-10 gap-y-6">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-400 dark:text-neutral-500">
               {t('insights.gaps.title')}
             </span>
             <span className="text-2xl font-semibold tracking-tight">{data.gaps.length}</span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-400 dark:text-neutral-500">
               {t('insights.covered.title')}
             </span>
             <span className="text-2xl font-semibold tracking-tight">{data.covered.length}</span>

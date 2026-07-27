@@ -82,8 +82,8 @@ export function Profile() {
             const rows = draft.skills.filter((s) => s.category === category)
             if (rows.length === 0) return null
             return (
-              <div key={category} className="border-t border-gray-200 first:border-t-0 dark:border-gray-800">
-                <h3 className="py-3 px-5 bg-gray-50 text-sm font-medium text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+              <div key={category} className="border-t border-gray-200 first:border-t-0 dark:border-neutral-800">
+                <h3 className="py-3 px-5 bg-gray-50 text-sm font-medium text-gray-500 dark:bg-neutral-800/60 dark:text-neutral-400">
                   {tKey(`category.${category}`)}
                 </h3>
                 {rows.map((skillRow) => (
@@ -134,7 +134,7 @@ function SkillRow({
   onRemove: () => void
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_8.5rem_5.5rem_2rem] items-center gap-3 py-2 pr-3 pl-5 border-b border-gray-200 last:border-0 dark:border-gray-800">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_8.5rem_5.5rem_2rem] items-center gap-3 py-2 pr-3 pl-5 border-b border-gray-200 last:border-0 dark:border-neutral-800">
       <span className="text-sm font-medium">{skill.name}</span>
       <Select
         className="col-span-2 sm:col-span-1"
@@ -190,7 +190,7 @@ function AddSkill({
 
   return (
     <form
-      className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_8.5rem_5.5rem_auto] items-end gap-3 py-4 px-5 border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/60"
+      className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_8.5rem_5.5rem_auto] items-end gap-3 py-4 px-5 border-t border-gray-200 bg-gray-50 dark:border-neutral-800 dark:bg-neutral-800/60"
       onSubmit={(e) => {
         e.preventDefault()
         submit()

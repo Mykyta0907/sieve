@@ -76,14 +76,14 @@ export function AppShell() {
         {t('app.skipToContent')}
       </a>
 
-      <aside className="sticky top-0 z-20 flex items-center gap-4 px-4 py-3 border-b border-gray-200 bg-white lg:h-svh lg:flex-col lg:items-stretch lg:gap-6 lg:border-b-0 lg:border-r lg:px-4 lg:py-5 dark:bg-gray-900 dark:border-gray-800">
+      <aside className="sticky top-0 z-20 flex items-center gap-4 px-4 py-3 border-b border-gray-200 bg-white lg:h-svh lg:flex-col lg:items-stretch lg:gap-6 lg:border-b-0 lg:border-r lg:px-4 lg:py-5 dark:bg-neutral-900 dark:border-neutral-800">
         <div className="flex items-center gap-3 px-2">
           <BrandMark />
           <span>
             <span className="block text-base font-semibold tracking-tight leading-tight">
               {t('app.name')}
             </span>
-            <span className="hidden lg:block text-xs text-gray-400 leading-tight dark:text-gray-500">
+            <span className="hidden lg:block text-xs text-gray-400 leading-tight dark:text-neutral-500">
               {t('app.tagline')}
             </span>
           </span>
@@ -97,16 +97,16 @@ export function AppShell() {
           <NavGroup heading={t('nav.section.setup')} items={setup} />
         </nav>
 
-        <div className="flex flex-row items-center gap-2 ml-auto pt-0 border-t-0 lg:ml-0 lg:flex-col lg:items-stretch lg:gap-3 lg:pt-4 lg:border-t lg:border-gray-200 dark:lg:border-gray-800">
+        <div className="flex flex-row items-center gap-2 ml-auto pt-0 border-t-0 lg:ml-0 lg:flex-col lg:items-stretch lg:gap-3 lg:pt-4 lg:border-t lg:border-gray-200 dark:lg:border-neutral-800">
           <p
-            className="flex items-center gap-2 px-2 text-xs text-gray-500 dark:text-gray-400"
+            className="flex items-center gap-2 px-2 text-xs text-gray-500 dark:text-neutral-400"
             title={tKey(`conn.${connection}Hint`)}
           >
             <span className={cx('size-[7px] rounded-full flex-none', CONN_DOT[connection])} />
             <span className="hidden lg:inline">{tKey(`conn.${connection}`)}</span>
           </p>
           <div className="flex items-center gap-2 justify-between px-2">
-            <span className="hidden lg:inline text-xs text-gray-400 dark:text-gray-500">
+            <span className="hidden lg:inline text-xs text-gray-400 dark:text-neutral-500">
               {theme === 'dark' ? 'Dark' : 'Light'}
             </span>
             <IconButton
@@ -132,7 +132,7 @@ export function AppShell() {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="flex items-center gap-3 py-2 pr-2 pl-4 bg-gray-100 border border-gray-300 rounded-full shadow-lg text-sm pointer-events-auto motion-safe:animate-[toast-in_190ms_ease-out] dark:bg-gray-800 dark:border-gray-600"
+            className="flex items-center gap-3 py-2 pr-2 pl-4 bg-gray-100 border border-gray-300 rounded-full shadow-lg text-sm pointer-events-auto motion-safe:animate-[toast-in_190ms_ease-out] dark:bg-neutral-800 dark:border-neutral-600"
           >
             <span
               className={cx(
@@ -146,7 +146,7 @@ export function AppShell() {
             {toast.action ? (
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-md font-medium h-8 px-3 text-sm bg-transparent text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+                className="inline-flex items-center justify-center gap-2 rounded-md font-medium h-8 px-3 text-sm bg-transparent text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
                 onClick={() => {
                   toast.action?.run()
                   dismissToast(toast.id)
@@ -171,7 +171,7 @@ export function AppShell() {
 function NavGroup({ heading, items }: { heading: string; items: NavItem[] }) {
   return (
     <div className="flex flex-row gap-1 lg:flex-col">
-      <h2 className="hidden lg:block px-2 pb-1 text-xs font-medium text-gray-400 dark:text-gray-500">
+      <h2 className="hidden lg:block px-2 pb-1 text-xs font-medium text-gray-400 dark:text-neutral-500">
         {heading}
       </h2>
       {items.map((item) => (
@@ -179,16 +179,16 @@ function NavGroup({ heading, items }: { heading: string; items: NavItem[] }) {
           key={item.to}
           to={item.to}
           end={item.to === '/'}
-          className="group flex items-center gap-3 px-3 lg:px-2 py-2 rounded-md text-gray-500 text-sm font-medium no-underline whitespace-nowrap transition-colors duration-150 ease-out hover:bg-gray-100 hover:text-gray-900 aria-[current=page]:bg-gray-100 aria-[current=page]:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:aria-[current=page]:bg-gray-800 dark:aria-[current=page]:text-gray-100"
+          className="group flex items-center gap-3 px-3 lg:px-2 py-2 rounded-md text-gray-500 text-sm font-medium no-underline whitespace-nowrap transition-colors duration-150 ease-out hover:bg-gray-100 hover:text-gray-900 aria-[current=page]:bg-gray-100 aria-[current=page]:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:aria-[current=page]:bg-neutral-800 dark:aria-[current=page]:text-neutral-100"
         >
           <Icon
             name={item.icon}
-            className="flex-none text-gray-400 transition-colors duration-150 ease-out group-hover:text-gray-600 group-aria-[current=page]:text-amber-500 dark:text-gray-500 dark:group-hover:text-gray-400 dark:group-aria-[current=page]:text-amber-400"
+            className="flex-none text-gray-400 transition-colors duration-150 ease-out group-hover:text-gray-600 group-aria-[current=page]:text-amber-500 dark:text-neutral-500 dark:group-hover:text-neutral-400 dark:group-aria-[current=page]:text-amber-400"
             size={18}
           />
           <span className="hidden sm:inline">{item.label}</span>
           {item.count ? (
-            <span className="ml-auto text-xs tabular-nums text-gray-400 bg-gray-100 rounded-full px-2 min-w-[1.375rem] text-center dark:bg-gray-800 dark:text-gray-500">
+            <span className="ml-auto text-xs tabular-nums text-gray-400 bg-gray-100 rounded-full px-2 min-w-[1.375rem] text-center dark:bg-neutral-800 dark:text-neutral-500">
               {item.count}
             </span>
           ) : null}

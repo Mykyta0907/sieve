@@ -73,7 +73,7 @@ export function Report() {
 function BackLink() {
   return (
     <Link
-      className="inline-flex items-center gap-2 w-fit text-sm text-gray-500 no-underline hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+      className="inline-flex items-center gap-2 w-fit text-sm text-gray-500 no-underline hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100"
       to="/"
     >
       <Icon name="arrowLeft" size={14} />
@@ -89,17 +89,17 @@ function ReportHead({ job }: { job: Job }) {
   return (
     <header className="flex flex-col gap-2">
       <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{posting.title}</h1>
-      <div className="flex items-center gap-2 flex-wrap text-base text-gray-500 dark:text-gray-400">
+      <div className="flex items-center gap-2 flex-wrap text-base text-gray-500 dark:text-neutral-400">
         <span>{posting.company}</span>
         {posting.location ? (
           <>
-            <span className="text-gray-300 dark:text-gray-600">·</span>
+            <span className="text-gray-300 dark:text-neutral-600">·</span>
             <span>{posting.location}</span>
           </>
         ) : null}
         {posting.url ? (
           <>
-            <span className="text-gray-300 dark:text-gray-600">·</span>
+            <span className="text-gray-300 dark:text-neutral-600">·</span>
             <a
               className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400"
               href={posting.url}
@@ -112,7 +112,7 @@ function ReportHead({ job }: { job: Job }) {
           </>
         ) : (
           <>
-            <span className="text-gray-300 dark:text-gray-600">·</span>
+            <span className="text-gray-300 dark:text-neutral-600">·</span>
             <span>{t('inbox.row.pasted')}</span>
           </>
         )}
@@ -133,7 +133,7 @@ function WaitingState({ job }: { job: Job }) {
         <h2 className="text-lg font-semibold">
           {queued ? t('report.queued.title') : t('report.processing.title')}
         </h2>
-        <p className="text-gray-500 max-w-[48ch] text-pretty dark:text-gray-400">
+        <p className="text-gray-500 max-w-[48ch] text-pretty dark:text-neutral-400">
           {queued
             ? t('report.queued.body')
             : t('report.processing.body', {
@@ -146,7 +146,7 @@ function WaitingState({ job }: { job: Job }) {
               i < activeIndex ? 'done' : i === activeIndex ? 'active' : 'idle'
             return (
               <div key={stage} className="flex-1 flex flex-col gap-2">
-                <span className="h-[3px] rounded-full bg-gray-200 overflow-hidden dark:bg-gray-800">
+                <span className="h-[3px] rounded-full bg-gray-200 overflow-hidden dark:bg-neutral-800">
                   <span
                     className={cx(
                       'block h-full w-full origin-left rounded-full bg-blue-500',
@@ -159,9 +159,9 @@ function WaitingState({ job }: { job: Job }) {
                 </span>
                 <span
                   className={cx(
-                    'text-xs text-gray-400 dark:text-gray-500',
+                    'text-xs text-gray-400 dark:text-neutral-500',
                     (state === 'active' || state === 'done') &&
-                      'text-gray-500 dark:text-gray-400',
+                      'text-gray-500 dark:text-neutral-400',
                   )}
                 >
                   {tKey(`stage.${stage}`)}
@@ -195,7 +195,7 @@ function FailedState({ job }: { job: Job }) {
             </Button>
           ) : (
             <Link
-              className="inline-flex items-center justify-center gap-2 h-9 px-4 text-sm rounded-md font-medium bg-gray-100 border border-gray-300 text-gray-900 hover:bg-gray-200 hover:border-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-700 dark:hover:border-gray-600"
+              className="inline-flex items-center justify-center gap-2 h-9 px-4 text-sm rounded-md font-medium bg-gray-100 border border-gray-300 text-gray-900 hover:bg-gray-200 hover:border-gray-400 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:hover:border-neutral-600"
               to="/"
             >
               {t('report.back')}
@@ -222,7 +222,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
 
   return (
     <>
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:border-gray-800">
+      <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start p-6 bg-white border border-gray-200 rounded-lg dark:bg-neutral-900 dark:border-neutral-800">
         <ScoreHero
           value={report.score}
           tone={verdictMeterTone(report.verdict)}
@@ -233,29 +233,29 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
 
         <div className="flex flex-col gap-4">
           <p className="text-lg font-semibold tracking-tight text-pretty">{headline}</p>
-          <p className="text-gray-500 max-w-[62ch] text-pretty dark:text-gray-400">
+          <p className="text-gray-500 max-w-[62ch] text-pretty dark:text-neutral-400">
             {report.summary}
           </p>
 
           {job.autoSkipped ? (
-            <p className="text-gray-500 max-w-[62ch] dark:text-gray-400">
+            <p className="text-gray-500 max-w-[62ch] dark:text-neutral-400">
               <Pill tone="neutral" icon="filter">
                 {t('report.blockers.fromRule', { rule: job.autoSkipped.ruleLabel })}
               </Pill>
             </p>
           ) : null}
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 pt-4 border-t border-gray-200 dark:border-neutral-800">
             {report.seniority ? (
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-xs text-gray-400 dark:text-neutral-500">
                   {t('report.seniority')}
                 </span>
                 <span className="text-sm font-medium capitalize">{report.seniority}</span>
               </div>
             ) : null}
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-gray-400 dark:text-gray-500">{t('kind.must')}</span>
+              <span className="text-xs text-gray-400 dark:text-neutral-500">{t('kind.must')}</span>
               <span className="text-sm font-medium">
                 {t('common.of', {
                   a: coveredCount(report, 'must'),
@@ -264,7 +264,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-gray-400 dark:text-gray-500">{t('kind.nice')}</span>
+              <span className="text-xs text-gray-400 dark:text-neutral-500">{t('kind.nice')}</span>
               <span className="text-sm font-medium">
                 {t('common.of', {
                   a: coveredCount(report, 'nice'),
@@ -305,7 +305,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
         headingLevel={2}
       >
         {report.blockers.length === 0 ? (
-          <p className="text-sm text-gray-400 dark:text-gray-500">
+          <p className="text-sm text-gray-400 dark:text-neutral-500">
             {t('report.blockers.none.body')}
           </p>
         ) : (
@@ -313,7 +313,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
             {[...hard, ...soft].map((blocker) => (
               <div
                 key={blocker.id}
-                className="flex items-start gap-3 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-gray-800"
+                className="flex items-start gap-3 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-neutral-800"
               >
                 <Icon
                   name={blocker.hard ? 'close' : 'alert'}
@@ -327,7 +327,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
                 />
                 <div className="min-w-0 flex flex-col gap-1">
                   <span className="text-sm font-medium">{blocker.label}</span>
-                  <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500 dark:text-gray-400">
+                  <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500 dark:text-neutral-400">
                     <Pill tone={blocker.hard ? 'bad' : 'warn'}>
                       {blocker.hard
                         ? t('report.blockers.hard')
@@ -376,8 +376,8 @@ function RequirementGroup({
   const total = kindCount(report, kind)
 
   return (
-    <div className="[&+&]:border-t [&+&]:border-gray-200 dark:[&+&]:border-gray-800">
-      <div className="flex items-center justify-between gap-4 py-3 px-5 bg-gray-50 text-sm font-medium text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+    <div className="[&+&]:border-t [&+&]:border-gray-200 dark:[&+&]:border-neutral-800">
+      <div className="flex items-center justify-between gap-4 py-3 px-5 bg-gray-50 text-sm font-medium text-gray-500 dark:bg-neutral-800/60 dark:text-neutral-400">
         <span>
           {kind === 'must'
             ? t('report.requirements.must', { covered, total })
@@ -401,18 +401,18 @@ function RequirementGroup({
 
 function RequirementRow({ jobId, req }: { jobId: string; req: Requirement }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-start sm:items-center gap-4 py-3 px-5 border-b border-gray-200 last:border-0 dark:border-gray-800">
+    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-start sm:items-center gap-4 py-3 px-5 border-b border-gray-200 last:border-0 dark:border-neutral-800">
       <div className="min-w-0 flex flex-col gap-1">
         <span
           className={cx(
             'text-sm text-pretty',
-            req.coverage === 'missing' ? 'text-gray-500 dark:text-gray-400' : 'text-inherit',
+            req.coverage === 'missing' ? 'text-gray-500 dark:text-neutral-400' : 'text-inherit',
           )}
         >
           {req.label}
         </span>
         {req.note ? (
-          <span className="text-sm text-gray-400 max-w-[68ch] text-pretty dark:text-gray-500">
+          <span className="text-sm text-gray-400 max-w-[68ch] text-pretty dark:text-neutral-500">
             {req.note}
           </span>
         ) : null}
@@ -473,7 +473,7 @@ function CoverageSelect({
         onChange={(e) => onChange(e.target.value as CoverageState)}
       >
         {COVERAGE_OPTIONS.map((option) => (
-          <option key={option} value={option} className="bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-50">
+          <option key={option} value={option} className="bg-white text-gray-900 dark:bg-neutral-800 dark:text-neutral-50">
             {tKey(`coverage.${option}.short`)}
           </option>
         ))}

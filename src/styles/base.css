@@ -14,7 +14,7 @@
 
 @layer base {
   body {
-    @apply min-h-svh bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-50;
+    @apply min-h-svh bg-white text-gray-900 antialiased dark:bg-black dark:text-neutral-50;
     font-family: var(--font-sans);
   }
 
@@ -38,7 +38,7 @@
   }
 
   ::placeholder {
-    @apply text-gray-500 dark:text-gray-400;
+    @apply text-gray-500 dark:text-neutral-400;
     opacity: 1;
   }
 
@@ -47,7 +47,7 @@
   }
 
   .dark * {
-    scrollbar-color: var(--color-gray-600) transparent;
+    scrollbar-color: var(--color-neutral-600) transparent;
   }
 
   code,

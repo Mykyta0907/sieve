@@ -37,14 +37,14 @@ export function ScoreHero({ value, label, caption, tone, aside }: ScoreHeroProps
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline gap-3">
         <span className="text-5xl font-semibold leading-none tracking-tight">{clamped}</span>
-        <span className="text-lg font-medium text-gray-500 dark:text-gray-400">%</span>
+        <span className="text-lg font-medium text-gray-500 dark:text-neutral-400">%</span>
         {aside ? <span className="ml-auto">{aside}</span> : null}
       </div>
       <Meter value={clamped} tone={tone} label={label} />
       <div>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
+        <p className="text-sm text-gray-500 dark:text-neutral-400">{label}</p>
         {caption ? (
-          <p className="text-xs text-gray-400 max-w-[46ch] dark:text-gray-500">{caption}</p>
+          <p className="text-xs text-gray-400 max-w-[46ch] dark:text-neutral-500">{caption}</p>
         ) : null}
       </div>
     </div>

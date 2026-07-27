@@ -46,7 +46,7 @@ export function RankedBars({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex flex-wrap gap-4 text-xs text-gray-500 dark:text-neutral-400">
         <span className="inline-flex items-center gap-2">
           <span className="size-2.5 rounded-[2px] flex-none bg-blue-500" />
           {emphasisLabel}
@@ -74,19 +74,19 @@ export function RankedBars({
               <tr>
                 <th
                   scope="col"
-                  className="py-2 px-3 text-left text-xs font-medium text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                  className="py-2 px-3 text-left text-xs font-medium text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                 >
                   {columns.label}
                 </th>
                 <th
                   scope="col"
-                  className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                  className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                 >
                   {columns.total}
                 </th>
                 <th
                   scope="col"
-                  className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                  className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                 >
                   {columns.emphasis}
                 </th>
@@ -97,14 +97,14 @@ export function RankedBars({
                 <tr key={row.key}>
                   <th
                     scope="row"
-                    className="py-2 px-3 text-left font-normal border-b border-gray-200 last:border-0 dark:border-gray-800"
+                    className="py-2 px-3 text-left font-normal border-b border-gray-200 last:border-0 dark:border-neutral-800"
                   >
                     {row.label}
                   </th>
-                  <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-gray-800">
+                  <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-neutral-800">
                     {row.total}
                   </td>
-                  <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-gray-800">
+                  <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-neutral-800">
                     {row.emphasis}
                   </td>
                 </tr>
@@ -122,7 +122,7 @@ export function RankedBars({
                 <button
                   key={row.key}
                   type="button"
-                  className="relative grid grid-cols-[minmax(6rem,9.5rem)_1fr_auto] items-center gap-3 -mx-2 w-[calc(100%+1rem)] rounded-md border-0 bg-transparent px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-gray-100 focus-visible:bg-gray-100 dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800"
+                  className="relative grid grid-cols-[minmax(6rem,9.5rem)_1fr_auto] items-center gap-3 -mx-2 w-[calc(100%+1rem)] rounded-md border-0 bg-transparent px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-gray-100 focus-visible:bg-gray-100 dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800"
                   onMouseEnter={() => setHovered(row.key)}
                   onMouseLeave={() => setHovered(null)}
                   onFocus={() => setHovered(row.key)}
@@ -150,19 +150,19 @@ export function RankedBars({
                       ) : null}
                     </span>
                   </span>
-                  <span className="text-sm tabular-nums text-gray-500 min-w-[1.5rem] text-right dark:text-gray-400">
+                  <span className="text-sm tabular-nums text-gray-500 min-w-[1.5rem] text-right dark:text-neutral-400">
                     {row.total}
                   </span>
 
                   {hovered === row.key ? (
                     <span
-                      className="absolute bottom-[calc(100%+4px)] left-[9.5rem] z-30 py-2 px-3 bg-gray-100 border border-gray-300 rounded-md shadow-md text-xs whitespace-nowrap pointer-events-none dark:bg-gray-800 dark:border-gray-600"
+                      className="absolute bottom-[calc(100%+4px)] left-[9.5rem] z-30 py-2 px-3 bg-gray-100 border border-gray-300 rounded-md shadow-md text-xs whitespace-nowrap pointer-events-none dark:bg-neutral-800 dark:border-neutral-600"
                       role="presentation"
                     >
                       <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 m-0">
-                        <dt className="text-gray-500 dark:text-gray-400">{emphasisLabel}</dt>
+                        <dt className="text-gray-500 dark:text-neutral-400">{emphasisLabel}</dt>
                         <dd className="m-0 tabular-nums text-right">{row.emphasis}</dd>
-                        <dt className="text-gray-500 dark:text-gray-400">{restLabel}</dt>
+                        <dt className="text-gray-500 dark:text-neutral-400">{restLabel}</dt>
                         <dd className="m-0 tabular-nums text-right">{row.total}</dd>
                       </dl>
                     </span>
@@ -171,7 +171,7 @@ export function RankedBars({
               )
             })}
           </div>
-          <p className="text-xs text-gray-400 pt-1 border-t border-gray-200 dark:text-gray-500 dark:border-gray-800">
+          <p className="text-xs text-gray-400 pt-1 border-t border-gray-200 dark:text-neutral-500 dark:border-neutral-800">
             {axisLabel}
           </p>
         </>

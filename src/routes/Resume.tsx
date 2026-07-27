@@ -89,7 +89,7 @@ export function Resume() {
         </Panel>
       ) : (
         <>
-          <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-900 dark:border-gray-800">
+          <section className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)] gap-6 lg:gap-8 items-start p-6 bg-white border border-gray-200 rounded-lg dark:bg-neutral-900 dark:border-neutral-800">
             {report ? (
               <ScoreHero
                 value={report.score}
@@ -99,10 +99,10 @@ export function Resume() {
               />
             ) : (
               <div className="flex flex-col gap-3">
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-neutral-400">
                   {t('resume.score.label')}
                 </p>
-                <p className="text-xs text-gray-400 max-w-[46ch] dark:text-gray-500">
+                <p className="text-xs text-gray-400 max-w-[46ch] dark:text-neutral-500">
                   {t('resume.score.caption')}
                 </p>
               </div>
@@ -138,13 +138,13 @@ export function Resume() {
                 </Button>
               </div>
 
-              <div className="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
-                <Icon name="file" size={20} className="flex-none text-gray-400 dark:text-gray-500" />
+              <div className="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-neutral-800">
+                <Icon name="file" size={20} className="flex-none text-gray-400 dark:text-neutral-500" />
                 <div className="min-w-0 flex flex-col">
                   <span className="text-sm font-medium overflow-hidden text-ellipsis whitespace-nowrap">
                     {resume.filename}
                   </span>
-                  <span className="text-sm text-gray-400 dark:text-gray-500">
+                  <span className="text-sm text-gray-400 dark:text-neutral-500">
                     {t('resume.source.updated', { date: formatDate(resume.updatedAt) })}
                   </span>
                 </div>
@@ -161,7 +161,7 @@ export function Resume() {
                 {report.checks.map((check) => (
                   <div
                     key={check.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-gray-800"
+                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-neutral-800"
                   >
                     <Icon
                       name={CHECK_ICON[check.state]}
@@ -170,12 +170,12 @@ export function Resume() {
                     />
                     <div className="min-w-0 flex flex-col gap-1">
                       <span className="text-sm font-medium">{tKey(`atsCheck.${check.id}`)}</span>
-                      <span className="text-sm text-gray-500 max-w-[70ch] text-pretty dark:text-gray-400">
+                      <span className="text-sm text-gray-500 max-w-[70ch] text-pretty dark:text-neutral-400">
                         {check.detail}
                       </span>
                       {check.fix ? (
-                        <p className="flex gap-2 items-baseline text-sm bg-gray-50 border border-gray-200 rounded-md py-2 px-3 mt-1 max-w-[70ch] dark:bg-gray-800 dark:border-gray-700">
-                          <span className="flex-none text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                        <p className="flex gap-2 items-baseline text-sm bg-gray-50 border border-gray-200 rounded-md py-2 px-3 mt-1 max-w-[70ch] dark:bg-neutral-800 dark:border-neutral-700">
+                          <span className="flex-none text-xs uppercase tracking-wide text-gray-400 dark:text-neutral-500">
                             {t('atsCheck.fix')}
                           </span>
                           <span>{check.fix}</span>
@@ -198,19 +198,19 @@ export function Resume() {
                         <tr>
                           <th
                             scope="col"
-                            className="py-2 px-3 text-left text-xs font-medium text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                            className="py-2 px-3 text-left text-xs font-medium text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                           >
                             {t('resume.keywords.term')}
                           </th>
                           <th
                             scope="col"
-                            className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                            className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                           >
                             {t('resume.keywords.inPosting')}
                           </th>
                           <th
                             scope="col"
-                            className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-800"
+                            className="py-2 px-3 text-right text-xs font-medium tabular-nums text-gray-500 border-b border-gray-200 dark:text-neutral-400 dark:border-neutral-800"
                           >
                             {t('resume.keywords.inResume')}
                           </th>
@@ -221,7 +221,7 @@ export function Resume() {
                           <tr key={kw.term}>
                             <th
                               scope="row"
-                              className="py-2 px-3 text-left font-normal border-b border-gray-200 last:border-0 dark:border-gray-800"
+                              className="py-2 px-3 text-left font-normal border-b border-gray-200 last:border-0 dark:border-neutral-800"
                             >
                               <span className="flex items-center gap-2 font-mono text-sm">
                                 {kw.term}
@@ -230,10 +230,10 @@ export function Resume() {
                                 ) : null}
                               </span>
                             </th>
-                            <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-gray-800">
+                            <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-neutral-800">
                               {kw.inPosting}
                             </td>
-                            <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-gray-800">
+                            <td className="py-2 px-3 text-right tabular-nums border-b border-gray-200 last:border-0 dark:border-neutral-800">
                               {kw.inResume > 0 ? (
                                 <Pill tone="ok" icon="check">
                                   {kw.inResume}
@@ -356,7 +356,7 @@ function PasteForm({
             {source.filename}
           </Pill>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-gray-500">
+          <span className="text-sm text-gray-400 dark:text-neutral-500">
             {t('resume.upload.hint')}
           </span>
         )}

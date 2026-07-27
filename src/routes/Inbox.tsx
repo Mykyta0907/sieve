@@ -68,7 +68,7 @@ export function Inbox() {
       <Compose />
 
       <div
-        className="flex gap-1 p-1 w-fit max-w-full overflow-x-auto [scrollbar-width:none] bg-white border border-gray-200 rounded-md dark:bg-gray-900 dark:border-gray-800"
+        className="flex gap-1 p-1 w-fit max-w-full overflow-x-auto [scrollbar-width:none] bg-white border border-gray-200 rounded-md dark:bg-neutral-900 dark:border-neutral-800"
         role="group"
         aria-label={t('inbox.filter.all')}
       >
@@ -80,8 +80,8 @@ export function Inbox() {
               key={f.id}
               type="button"
               className={cx(
-                'inline-flex items-center gap-2 px-3 h-[1.875rem] rounded-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100',
-                active && 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100',
+                'inline-flex items-center gap-2 px-3 h-[1.875rem] rounded-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100',
+                active && 'bg-gray-100 text-gray-900 dark:bg-neutral-800 dark:text-neutral-100',
               )}
               aria-pressed={active}
               onClick={() => setFilter(f.id)}
@@ -89,8 +89,8 @@ export function Inbox() {
               {f.label()}
               <span
                 className={cx(
-                  'text-xs tabular-nums text-gray-400 dark:text-gray-500',
-                  active && 'text-gray-500 dark:text-gray-400',
+                  'text-xs tabular-nums text-gray-400 dark:text-neutral-500',
+                  active && 'text-gray-500 dark:text-neutral-400',
                 )}
               >
                 {count}
@@ -127,7 +127,7 @@ export function Inbox() {
           />
         </Panel>
       ) : (
-        <ul className="bg-white border border-gray-200 rounded-lg overflow-hidden dark:bg-gray-900 dark:border-gray-800">
+        <ul className="bg-white border border-gray-200 rounded-lg overflow-hidden dark:bg-neutral-900 dark:border-neutral-800">
           {shown.map((job) => (
             <JobRow key={job.posting.id} job={job} />
           ))}
@@ -174,7 +174,7 @@ function Compose() {
 
   return (
     <form
-      className="bg-white border border-gray-200 rounded-lg transition-colors duration-200 ease-out focus-within:border-gray-400 dark:bg-gray-900 dark:border-gray-800 dark:focus-within:border-gray-600"
+      className="bg-white border border-gray-200 rounded-lg transition-colors duration-200 ease-out focus-within:border-gray-400 dark:bg-neutral-900 dark:border-neutral-800 dark:focus-within:border-neutral-600"
       onSubmit={(e) => {
         e.preventDefault()
         void handleSubmit()
@@ -203,8 +203,8 @@ function Compose() {
           }
         }}
       />
-      <div className="flex items-center justify-between gap-4 py-3 px-4 sm:pl-5 border-t border-gray-200 dark:border-gray-800">
-        <p className="flex items-center gap-2 min-w-0 text-sm text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between gap-4 py-3 px-4 sm:pl-5 border-t border-gray-200 dark:border-neutral-800">
+        <p className="flex items-center gap-2 min-w-0 text-sm text-gray-500 dark:text-neutral-400">
           <Icon name={urls.length > 0 ? 'external' : 'file'} size={14} />
           <span className="overflow-hidden text-ellipsis whitespace-nowrap">{hint}</span>
         </p>
@@ -214,7 +214,7 @@ function Compose() {
               {t('inbox.compose.clear')}
             </Button>
           ) : null}
-          <span className="font-mono text-[0.6875rem] text-gray-400 border border-gray-200 rounded-sm py-0.5 px-1.5 dark:text-gray-500 dark:border-gray-700">
+          <span className="font-mono text-[0.6875rem] text-gray-400 border border-gray-200 rounded-sm py-0.5 px-1.5 dark:text-neutral-500 dark:border-neutral-700">
             ⌘⏎
           </span>
           <Button type="submit" variant="primary" disabled={!trimmed} loading={busy}>
@@ -249,7 +249,7 @@ function JobRow({ job }: { job: Job }) {
   return (
     <li
       className={cx(
-        'group relative grid grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-4 py-4 px-5 border-b border-gray-200 transition-colors duration-150 ease-out last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/60',
+        'group relative grid grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-4 py-4 px-5 border-b border-gray-200 transition-colors duration-150 ease-out last:border-0 hover:bg-gray-50 dark:border-neutral-800 dark:hover:bg-neutral-800/60',
       )}
     >
       <div className={cx('min-w-0 flex flex-col gap-1', job.autoSkipped && 'opacity-60')}>
@@ -260,34 +260,34 @@ function JobRow({ job }: { job: Job }) {
           >
             {posting.title}
           </Link>
-          <span className="text-sm text-gray-500 dark:text-gray-400">{posting.company}</span>
+          <span className="text-sm text-gray-500 dark:text-neutral-400">{posting.company}</span>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap text-sm text-gray-400 dark:text-gray-500">
+        <div className="flex items-center gap-2 flex-wrap text-sm text-gray-400 dark:text-neutral-500">
           {posting.location ? <span>{posting.location}</span> : null}
           {host ? (
             <>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
+              <span className="text-gray-300 dark:text-neutral-600">·</span>
               <span className="font-mono text-[0.6875rem]">{host}</span>
             </>
           ) : posting.source === 'text' ? (
             <>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
+              <span className="text-gray-300 dark:text-neutral-600">·</span>
               <span>{t('inbox.row.pasted')}</span>
             </>
           ) : null}
-          <span className="text-gray-300 dark:text-gray-600">·</span>
+          <span className="text-gray-300 dark:text-neutral-600">·</span>
           <span>{relativeTime(posting.submittedAt)}</span>
         </div>
 
         {job.autoSkipped ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-neutral-400">
             {t('report.blockers.fromRule', { rule: job.autoSkipped.ruleLabel })}
           </p>
         ) : job.status === 'FAILED' && job.error ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{job.error.message}</p>
+          <p className="text-sm text-gray-500 dark:text-neutral-400">{job.error.message}</p>
         ) : report ? (
-          <div className="flex items-center gap-2 flex-wrap text-sm text-gray-400 dark:text-gray-500">
+          <div className="flex items-center gap-2 flex-wrap text-sm text-gray-400 dark:text-neutral-500">
             {report.blockers.filter((b) => b.hard).length > 0 ? (
               <Pill tone="bad" icon="alert">
                 {report.blockers.filter((b) => b.hard).length === 1
@@ -361,27 +361,27 @@ function JobRow({ job }: { job: Job }) {
 function JobListSkeleton() {
   return (
     <ul
-      className="bg-white border border-gray-200 rounded-lg overflow-hidden dark:bg-gray-900 dark:border-gray-800"
+      className="bg-white border border-gray-200 rounded-lg overflow-hidden dark:bg-neutral-900 dark:border-neutral-800"
       aria-busy="true"
       aria-label={t('common.loading')}
     >
       {[0, 1, 2, 3].map((i) => (
         <li
           key={i}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-gray-800"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-neutral-800"
         >
           <div className="min-w-0 flex flex-col gap-2">
             <div
-              className="h-3 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-gray-800"
+              className="h-3 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-neutral-800"
               style={{ width: `${52 - i * 6}%` }}
             />
             <div
-              className="h-3 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-gray-800"
+              className="h-3 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-neutral-800"
               style={{ width: '28%' }}
             />
           </div>
           <div className="flex items-center gap-4">
-            <div className="h-6 w-22 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-gray-800" />
+            <div className="h-6 w-22 rounded-sm bg-gray-200 motion-safe:animate-pulse dark:bg-neutral-800" />
           </div>
         </li>
       ))}

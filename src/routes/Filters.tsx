@@ -84,7 +84,7 @@ export function Filters() {
           draft.rules.map((rule) => (
             <div
               key={rule.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-gray-800"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 px-5 border-b border-gray-200 last:border-0 dark:border-neutral-800"
             >
               <label className="relative inline-flex flex-none w-9 h-5">
                 <input
@@ -100,20 +100,20 @@ export function Filters() {
                     )
                   }
                 />
-                <span className="w-full h-full rounded-full bg-gray-200 border border-gray-300 transition-colors duration-200 ease-out peer-checked:bg-amber-100 peer-checked:border-amber-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-amber-500 peer-focus-visible:outline-offset-2 dark:bg-gray-700 dark:border-gray-600 dark:peer-checked:bg-amber-900 dark:peer-checked:border-amber-700" />
+                <span className="w-full h-full rounded-full bg-gray-200 border border-gray-300 transition-colors duration-200 ease-out peer-checked:bg-amber-100 peer-checked:border-amber-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-amber-500 peer-focus-visible:outline-offset-2 dark:bg-neutral-700 dark:border-neutral-600 dark:peer-checked:bg-amber-900 dark:peer-checked:border-amber-700" />
                 <span className="absolute top-[3px] left-[3px] w-3.5 h-3.5 rounded-full bg-gray-500 transition-transform duration-200 ease-out peer-checked:translate-x-4 peer-checked:bg-amber-600 dark:peer-checked:bg-amber-400" />
               </label>
 
               <div className={cx('min-w-0 flex flex-col gap-1', !rule.enabled && 'opacity-55')}>
                 <span className="text-sm font-medium">{rule.label}</span>
-                <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500 dark:text-neutral-400">
                   <Pill tone={rule.action === 'skip' ? 'bad' : 'warn'} icon="filter">
                     {rule.action === 'skip'
                       ? t('filters.action.skip')
                       : t('filters.action.flag')}
                   </Pill>
                   <span>{tKey(`blockerKind.${rule.kind}`)}</span>
-                  <span className="text-gray-300 dark:text-gray-600">·</span>
+                  <span className="text-gray-300 dark:text-neutral-600">·</span>
                   <span>
                     {rule.hits > 0
                       ? t('filters.hits', { count: rule.hits })
@@ -188,7 +188,7 @@ function AddRule({
 
   return (
     <form
-      className="flex flex-col gap-3 py-5 px-5 border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/60"
+      className="flex flex-col gap-3 py-5 px-5 border-t border-gray-200 bg-gray-50 dark:border-neutral-800 dark:bg-neutral-800/60"
       onSubmit={(e) => {
         e.preventDefault()
         submit()
