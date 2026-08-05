@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { api } from '../api/client'
 import { transport } from '../api/transport'
+import { errorMessage } from '../lib/errors'
 import type {
   ConnectionState,
   CoverageState,
@@ -124,42 +125,86 @@ function applyEvent(event: JobEvent) {
 /* ---------------------------------- boot ------------------------------------ */
 
 let booted = false
+/** True once the transport has been open at least once, so we know a later
+ * `open` is a *re*connect — the point where events during the drop went missing. */
+let everConnected = false
 
 export async function boot() {
   if (booted) return
   booted = true
 
   transport.subscribe(applyEvent)
-  transport.onStateChange((connection) => set({ connection }))
+  transport.onStateChange((connection) => {
+    set({ connection })
+    if (connection !== 'open') return
+    if (everConnected) void resyncJobs()
+    everConnected = true
+  })
 
-  const [jobs, profile] = await Promise.all([api.listJobs(), api.getProfile()])
-  set({ jobs, profile, jobsLoaded: true })
+  try {
+    const [jobs, profile] = await Promise.all([api.listJobs(), api.getProfile()])
+    set({ jobs, profile, jobsLoaded: true })
+  } catch (err) {
+    set({ jobsLoaded: true })
+    pushToast(errorMessage(err), 'bad')
+  }
+}
+
+/** The transport has no replay: events lost during a drop must be recovered
+ * over REST once the socket is back, or a job can stay stuck mid-flight forever. */
+async function resyncJobs() {
+  try {
+    const jobs = await api.listJobs()
+    set({ jobs })
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+  }
 }
 
 export async function loadResume() {
   if (state.resumeLoaded) return
-  const resume = await api.getResume()
-  set({ resume, resumeLoaded: true })
+  try {
+    const resume = await api.getResume()
+    set({ resume, resumeLoaded: true })
+  } catch (err) {
+    set({ resumeLoaded: true })
+    pushToast(errorMessage(err), 'bad')
+  }
 }
 
 /* --------------------------------- actions ---------------------------------- */
 
 export async function submitPostings(input: string) {
-  const acks = await api.submit(input)
-  // The acks land before any worker output; the transport fills in the rest.
-  const jobs = await api.listJobs()
-  set({ jobs })
-  return acks
+  try {
+    const acks = await api.submit(input)
+    // The acks land before any worker output; the transport fills in the rest.
+    const jobs = await api.listJobs()
+    set({ jobs })
+    return acks
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 export async function retryJob(id: string) {
-  await api.retry(id)
-  patchJob(id, { status: 'QUEUED', error: undefined })
+  try {
+    await api.retry(id)
+    patchJob(id, { status: 'QUEUED', error: undefined })
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 export async function setJobArchived(id: string, archived: boolean) {
-  await api.setArchived(id, archived)
-  patchJob(id, { archived })
+  try {
+    await api.setArchived(id, archived)
+    patchJob(id, { archived })
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 export async function overrideCoverage(
@@ -167,20 +212,35 @@ export async function overrideCoverage(
   requirementId: string,
   coverage: CoverageState,
 ) {
-  await api.overrideCoverage(jobId, requirementId, coverage)
+  try {
+    await api.overrideCoverage(jobId, requirementId, coverage)
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 export async function saveProfile(profile: Profile) {
-  const saved = await api.saveProfile(profile)
-  const jobs = await api.listJobs()
-  set({ profile: saved, jobs })
-  return saved
+  try {
+    const saved = await api.saveProfile(profile)
+    const jobs = await api.listJobs()
+    set({ profile: saved, jobs })
+    return saved
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 export async function saveResume(text: string, source?: ResumeSource): Promise<Resume> {
-  const resume = await api.saveResume(text, source)
-  set({ resume, resumeLoaded: true })
-  return resume
+  try {
+    const resume = await api.saveResume(text, source)
+    set({ resume, resumeLoaded: true })
+    return resume
+  } catch (err) {
+    pushToast(errorMessage(err), 'bad')
+    throw err
+  }
 }
 
 /* -------------------------------- selectors --------------------------------- */

@@ -6,7 +6,8 @@ import { RankedBars, type RankedRow } from '../components/charts/RankedBars'
 import { ScoreHero } from '../components/charts/ScoreHero'
 import { Button, EmptyState, PageHead, Panel } from '../components/ui'
 import { t } from '../i18n'
-import { useAppState } from '../store/store'
+import { errorMessage } from '../lib/errors'
+import { pushToast, useAppState } from '../store/store'
 
 const toRows = (rows: DemandRow[]): RankedRow[] =>
   rows.map((row) => ({
@@ -20,17 +21,36 @@ export function Insights() {
   const navigate = useNavigate()
   const { jobs } = useAppState()
   const [data, setData] = useState<InsightsT | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   // Recompute whenever the analysed set changes — a new result, or a re-score.
   useEffect(() => {
     let alive = true
-    void api.getInsights().then((next) => {
-      if (alive) setData(next)
-    })
+    api
+      .getInsights()
+      .then((next) => {
+        if (!alive) return
+        setData(next)
+        setError(null)
+      })
+      .catch((err: unknown) => {
+        if (!alive) return
+        const message = errorMessage(err)
+        setError(message)
+        pushToast(message, 'bad')
+      })
     return () => {
       alive = false
     }
   }, [jobs])
+
+  if (error) {
+    return (
+      <Panel flush>
+        <EmptyState icon="alert" title={t('common.errorFallback')} body={error} />
+      </Panel>
+    )
+  }
 
   if (!data) {
     return (

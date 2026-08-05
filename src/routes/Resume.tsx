@@ -16,9 +16,10 @@ import {
 } from '../components/ui'
 import { t, tKey } from '../i18n'
 import { cx } from '../lib/cx'
+import { errorMessage } from '../lib/errors'
 import { formatDate } from '../lib/format'
 import { extractPdfText, PdfExtractionError } from '../lib/pdf'
-import { loadResume, saveResume, selectAnalysed, useAppState } from '../store/store'
+import { loadResume, pushToast, saveResume, selectAnalysed, useAppState } from '../store/store'
 
 const CHECK_ICON: Record<AtsCheck['state'], IconName> = {
   pass: 'check',
@@ -58,6 +59,8 @@ export function Resume() {
     setRunning(true)
     try {
       setReport(await api.runAtsCheck(jobId || undefined))
+    } catch (err) {
+      pushToast(errorMessage(err), 'bad')
     } finally {
       setRunning(false)
     }

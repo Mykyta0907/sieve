@@ -280,6 +280,7 @@ export const en = {
   'common.loading': 'Loading',
   'common.retry': 'Retry',
   'common.dismiss': 'Dismiss',
+  'common.errorFallback': 'Something went wrong. Try again.',
   'common.now': 'just now',
   'common.minutesAgo': '{count}m ago',
   'common.hoursAgo': '{count}h ago',
