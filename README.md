@@ -1,77 +1,77 @@
-# React + TypeScript + Vite
+# Sieve
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Вставляєш посилання (або текст) вакансії — отримуєш звіт про розбіжності між вимогами
+та власним стеком: скільки "must have" покрито, які блокери (мова, локація, досвід)
+спрацювали, і чи варто взагалі відгукуватись.
 
-Currently, two official plugins are available:
+## Що вміє застосунок
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Inbox** (`/`) — черга оброблених вакансій зі статусами `QUEUED → PROCESSING → DONE/FAILED`
+  та миттєвим score-індикатором.
+- **Report** (`/j/:id`) — детальний розбір однієї вакансії: покриття вимог (`have` / `partial` /
+  `missing`), жорсткі й м'які блокери, витягнутий стек технологій, вердикт (`strong` / `worth` /
+  `skip`) з коротким обґрунтуванням. Покриття вимог можна скоригувати вручну.
+- **Profile** (`/profile`) — власний профіль: цільові посади та навички з рівнем володіння
+  й досвідом у роках — саме з ним звіряються вакансії.
+- **Filters** (`/filters`) — власні правила автоматичного відсіву/позначення вакансій
+  за ключовими термінами (мова, досвід, локація, дозвіл на роботу тощо).
+- **Resume** (`/resume`) — ATS-перевірка резюме (парсинг PDF на клієнті, збіг ключових слів,
+  структура, форматування) — загальна або прив'язана до конкретної вакансії.
+- **Insights** (`/insights`) — агрегована статистика попиту на навички за проаналізованими
+  вакансіями: де є прогалини, що вже покрито, медіанний score.
 
-## React Compiler
+## Стек
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- [React 19](https://react.dev/) + [React Compiler](https://react.dev/learn/react-compiler)
+- [TypeScript](https://www.typescriptlang.org/) (strict)
+- [Vite](https://vite.dev/) + [Tailwind CSS v4](https://tailwindcss.com/)
+- [React Router v7](https://reactrouter.com/)
+- [pdfjs-dist](https://mozilla.github.io/pdf.js/) — витяг тексту з PDF-резюме на клієнті
+- ESLint (flat config) + typescript-eslint
 
-Note: This will impact Vite dev & build performances.
+## Архітектура
 
-## Expanding the ESLint configuration
+Уся комунікація з бекендом іде через єдиний інтерфейс `SieveApi`
+(`src/api/client.ts`). Наразі `api` резолвиться в `mockApi` — вбудований in-memory
+мок-сервер (`src/api/mock/`), що імітує затримки мережі. Коли з'явиться NestJS-бекенд,
+достатньо реалізувати `HttpApi` з тими самими сигнатурами й перемкнути `api` за env-прапорцем
+(`VITE_API_URL`) — компоненти лишаться незмінними.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Стан застосунку — простий зовнішній стор на `useSyncExternalStore`
+(`src/store/store.ts`), без Redux/Zustand.
 
 ```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+├── api/          # SieveApi-контракт, типи домену, мок-сервер і транспорт
+├── app/          # App.tsx (роутинг), AppShell, тема
+├── components/   # UI-кіт, домен-компоненти, графіки
+├── i18n/         # рядки інтерфейсу
+├── lib/          # утиліти (форматування, PDF, class-merge)
+├── routes/       # сторінки (Inbox, Report, Profile, Filters, Resume, Insights)
+└── store/        # глобальний стан
 ```
+
+## Розробка
+
+Пакетний менеджер — **pnpm** (не npm/yarn).
+
+```bash
+pnpm install      # встановити залежності
+pnpm dev          # dev-сервер з HMR
+pnpm build        # tsc -b && vite build
+pnpm preview      # локальний перегляд production-збірки
+pnpm lint         # ESLint
+```
+
+Перед комітом:
+
+```bash
+pnpm lint
+pnpm exec tsc --noEmit   # окремого скрипту typecheck немає, tsc уже частина pnpm build
+```
+
+### Змінні середовища
+
+| Змінна         | Призначення                                                                 |
+|----------------|------------------------------------------------------------------------------|
+| `VITE_API_URL` | URL реального бекенду. Не задано — застосунок працює на вбудованому моку.   |
