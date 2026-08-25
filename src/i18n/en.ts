@@ -1,10 +1,3 @@
-/**
- * Every user-facing string lives here. Components never hold literal copy, so a
- * second locale is a new dictionary rather than a component rewrite.
- *
- * Voice (see PRODUCT.md): declarative, short, unsentimental. State the finding,
- * not an encouragement.
- */
 export const en = {
   'app.name': 'Sieve',
   'app.tagline': 'Job posting triage',
@@ -139,6 +132,8 @@ export const en = {
   'error.LLM_FAILED': 'Extraction failed partway through.',
   'error.UNKNOWN': 'Something went wrong.',
   'error.pasteInstead': 'Paste the description text instead',
+  'error.offline': 'Cannot reach the server. Check that the backend is running.',
+  'error.http': 'The server rejected the request ({status}).',
 
   /* ------------------------------- profile ------------------------------- */
   'profile.title': 'Profile',
@@ -234,6 +229,9 @@ export const en = {
   'atsCheck.keywords': 'Keyword coverage',
   'atsCheck.fix': 'Fix',
 
+  'resume.source.pasted': 'Pasted text',
+  'resume.tooLong':
+    'This resume is {count} characters — the limit is {limit}. Trim it and try again.',
   'resume.empty.title': 'No resume yet',
   'resume.empty.body':
     'Paste your resume text — what an ATS reads is plain text anyway, so the paste is the honest input.',
@@ -271,6 +269,8 @@ export const en = {
   'insights.empty.body':
     'Analyse a few postings first. This screen needs history before it can rank anything.',
   'insights.empty.action': 'Go to inbox',
+  'insights.unavailable.body':
+    'Demand insights are not part of the backend yet. Matching and the inbox still work.',
 
   /* -------------------------------- common -------------------------------- */
   'common.cancel': 'Cancel',
@@ -285,6 +285,8 @@ export const en = {
   'common.minutesAgo': '{count}m ago',
   'common.hoursAgo': '{count}h ago',
   'common.daysAgo': '{count}d ago',
+  'common.unavailable.title': 'Not connected yet',
+  'common.unavailable.body': 'This part of Sieve is not part of the backend yet.',
 } as const
 
 export type MessageKey = keyof typeof en

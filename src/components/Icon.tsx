@@ -1,11 +1,5 @@
 import type { ReactNode, SVGProps } from 'react'
 
-/**
- * One hand-rolled icon set. Uniform 24px grid, 1.75 stroke, round caps — mixing
- * in a second library is the fastest way to make a product UI feel assembled
- * rather than designed.
- */
-
 export type IconName =
   | 'check'
   | 'dash'

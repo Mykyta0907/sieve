@@ -1,10 +1,18 @@
 import { t } from '../i18n'
+import { safeHttpUrl } from './url'
 import type { CoverageState, Job, MatchReport, Verdict } from '../api/types'
 import type { PillTone } from '../components/ui'
 import type { IconName } from '../components/Icon'
 
+function parseIso(iso: string): Date | null {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 export function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime()
+  const date = parseIso(iso)
+  if (!date) return ''
+  const diff = Date.now() - date.getTime()
   const minutes = Math.floor(diff / 60_000)
   if (minutes < 1) return t('common.now')
   if (minutes < 60) return t('common.minutesAgo', { count: minutes })
@@ -14,7 +22,9 @@ export function relativeTime(iso: string): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
+  const date = parseIso(iso)
+  if (!date) return ''
+  return date.toLocaleDateString(undefined, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -22,12 +32,9 @@ export function formatDate(iso: string): string {
 }
 
 export function hostnameOf(url?: string): string | null {
-  if (!url) return null
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return null
-  }
+  const safe = safeHttpUrl(url)
+  if (!safe) return null
+  return new URL(safe).hostname.replace(/^www\./, '') || null
 }
 
 /* --------------------------------- verdicts --------------------------------- */
@@ -44,7 +51,6 @@ export const VERDICT_ICON: Record<Verdict, IconName> = {
   skip: 'close',
 }
 
-/** Meter tone tracks the verdict so colour means the same thing everywhere. */
 export function verdictMeterTone(verdict: Verdict): 'ok' | 'warn' | 'bad' {
   return verdict === 'strong' ? 'ok' : verdict === 'worth' ? 'warn' : 'bad'
 }

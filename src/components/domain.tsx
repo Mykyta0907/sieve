@@ -3,11 +3,6 @@ import { t, tKey } from '../i18n'
 import { COVERAGE_ICON, COVERAGE_TONE, VERDICT_ICON, VERDICT_TONE } from '../lib/format'
 import { Pill } from './ui'
 
-/**
- * Domain-specific status vocabulary. Everything here pairs colour with an icon
- * and a text label, so nothing is carried by hue alone.
- */
-
 export function VerdictPill({ verdict }: { verdict: Verdict }) {
   return (
     <Pill tone={VERDICT_TONE[verdict]} icon={VERDICT_ICON[verdict]}>
@@ -30,7 +25,6 @@ export function CoveragePill({
   )
 }
 
-/** Queue state for a row. Auto-skipped outranks the raw status. */
 export function JobStatusPill({ job }: { job: Job }) {
   if (job.autoSkipped) {
     return (

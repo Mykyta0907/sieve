@@ -18,19 +18,13 @@ const TONE_FILL: Record<MeterTone, string> = {
 }
 
 interface ScoreHeroProps {
-  /** 0–100. */
   value: number
   label: string
   caption?: string
   tone: MeterTone
-  /** Verdict pill, seniority chip — whatever qualifies the number. */
   aside?: ReactNode
 }
 
-/**
- * The single number a report leads with. One per view: a hero figure plus a
- * meter, not a gauge — a one-value donut is a two-slice pie.
- */
 export function ScoreHero({ value, label, caption, tone, aside }: ScoreHeroProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)))
   return (
@@ -58,7 +52,6 @@ interface MeterProps {
   label: string
 }
 
-/** Bare meter for inline use, where the number is already stated nearby. */
 export function Meter({ value, max = 100, tone, label }: MeterProps) {
   const pct = max === 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100))
   return (

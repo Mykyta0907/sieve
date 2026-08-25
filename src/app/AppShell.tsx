@@ -6,7 +6,6 @@ import { t, tKey } from '../i18n'
 import { dismissToast, selectPending, useAppState } from '../store/store'
 import { toggleTheme, useTheme } from './theme'
 
-/** The mark: a mesh with one thing falling through it. */
 function BrandMark() {
   return (
     <svg
@@ -51,9 +50,8 @@ const CONN_DOT: Record<'connecting' | 'open' | 'closed', string> = {
 }
 
 export function AppShell() {
-  const { connection, jobs } = useAppState()
+  const { connection, jobs, toasts } = useAppState()
   const theme = useTheme()
-  const { toasts } = useAppState()
 
   const pending = selectPending(jobs).length
 

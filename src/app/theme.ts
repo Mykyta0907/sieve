@@ -4,10 +4,25 @@ export type Theme = 'dark' | 'light'
 
 const STORAGE_KEY = 'sieve.theme'
 
+function readStored(): Theme | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    return stored === 'dark' || stored === 'light' ? stored : null
+  } catch {
+    return null
+  }
+}
+
+function writeStored(next: Theme) {
+  try {
+    localStorage.setItem(STORAGE_KEY, next)
+  } catch {
+  }
+}
+
 function readInitial(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  if (stored === 'dark' || stored === 'light') return stored
-  // Dark is the product default; the OS only decides when the user has not.
+  const stored = readStored()
+  if (stored) return stored
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
 
@@ -22,7 +37,7 @@ apply(theme)
 
 export function setTheme(next: Theme) {
   theme = next
-  localStorage.setItem(STORAGE_KEY, next)
+  writeStored(next)
   apply(next)
   for (const listener of listeners) listener()
 }

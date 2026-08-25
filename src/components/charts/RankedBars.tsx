@@ -6,15 +6,12 @@ import { Button } from '../ui'
 export interface RankedRow {
   key: string
   label: string
-  /** Total mentions across analysed postings. */
   total: number
-  /** Of those, how many were must-haves. Drawn as the leading, darker segment. */
   emphasis: number
 }
 
 interface RankedBarsProps {
   rows: RankedRow[]
-  /** Shared scale across every row, so bar length is comparable. */
   max?: number
   axisLabel: string
   emphasisLabel: string
@@ -23,13 +20,6 @@ interface RankedBarsProps {
   columns: { label: string; total: string; emphasis: string }
 }
 
-/**
- * Horizontal ranked bars: one entity per row, magnitude by length, with the
- * must-have share as an ordered darker step of the same hue.
- *
- * Every value is directly labelled and mirrored in a table view, so the hover
- * tooltip enhances rather than gates.
- */
 export function RankedBars({
   rows,
   max,

@@ -34,7 +34,6 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: 'sm' | 'md' | 'lg'
   icon?: IconName
-  /** Swaps the icon for a spinner and disables the control. */
   loading?: boolean
 }
 
@@ -73,7 +72,6 @@ export function Button({
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: IconName
-  /** Required: an icon-only control has no visible text to name it. */
   label: string
 }
 
@@ -115,7 +113,6 @@ interface PillProps {
   title?: string
 }
 
-/** Status is colour + icon + label. Never colour alone. */
 export function Pill({ tone = 'neutral', icon, mono, children, className, title }: PillProps) {
   return (
     <span
@@ -185,7 +182,6 @@ export function Panel({
 interface FieldProps {
   label: string
   hint?: ReactNode
-  /** Hides the label visually while keeping it for assistive tech. */
   hideLabel?: boolean
   children: (id: string) => ReactNode
   className?: string
@@ -306,7 +302,6 @@ interface SaveBarProps {
   onSave: () => void
 }
 
-/** Sticky confirm bar for a dirty draft — one vocabulary for every editable form. */
 export function SaveBar({
   message,
   cancelLabel,

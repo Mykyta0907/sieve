@@ -6,7 +6,7 @@ import { RankedBars, type RankedRow } from '../components/charts/RankedBars'
 import { ScoreHero } from '../components/charts/ScoreHero'
 import { Button, EmptyState, PageHead, Panel } from '../components/ui'
 import { t } from '../i18n'
-import { errorMessage } from '../lib/errors'
+import { errorMessage, NotImplementedError } from '../lib/errors'
 import { pushToast, useAppState } from '../store/store'
 
 const toRows = (rows: DemandRow[]): RankedRow[] =>
@@ -22,8 +22,8 @@ export function Insights() {
   const { jobs } = useAppState()
   const [data, setData] = useState<InsightsT | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
 
-  // Recompute whenever the analysed set changes — a new result, or a re-score.
   useEffect(() => {
     let alive = true
     api
@@ -35,6 +35,12 @@ export function Insights() {
       })
       .catch((err: unknown) => {
         if (!alive) return
+        // A missing endpoint is a permanent, expected state — rendered below
+        // rather than toasted, which would fire again on every job change.
+        if (err instanceof NotImplementedError) {
+          setUnavailable(true)
+          return
+        }
         const message = errorMessage(err)
         setError(message)
         pushToast(message, 'bad')
@@ -43,6 +49,21 @@ export function Insights() {
       alive = false
     }
   }, [jobs])
+
+  if (unavailable) {
+    return (
+      <>
+        <PageHead title={t('insights.title')} subtitle={t('insights.subtitle')} />
+        <Panel flush>
+          <EmptyState
+            icon="alert"
+            title={t('common.unavailable.title')}
+            body={t('insights.unavailable.body')}
+          />
+        </Panel>
+      </>
+    )
+  }
 
   if (error) {
     return (
@@ -70,7 +91,7 @@ export function Insights() {
             title={t('insights.empty.title')}
             body={t('insights.empty.body')}
             action={
-              <Button variant="primary" onClick={() => navigate('/')}>
+              <Button variant="primary" onClick={() => void navigate('/')}>
                 {t('insights.empty.action')}
               </Button>
             }
@@ -80,7 +101,6 @@ export function Insights() {
     )
   }
 
-  // One shared scale across both charts, so bar length is comparable between them.
   const scale = Math.max(
     ...data.gaps.map((r) => r.demand),
     ...data.covered.map((r) => r.demand),

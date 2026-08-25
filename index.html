@@ -12,8 +12,13 @@
     <title>Sieve — job posting triage</title>
     <script>
       // Set the theme before first paint so the page never flashes the wrong one.
+      // localStorage throws when storage is disabled, so the read is guarded —
+      // an unhandled throw here would leave the page on the wrong theme.
       ;(() => {
-        const stored = localStorage.getItem('sieve.theme')
+        let stored = null
+        try {
+          stored = localStorage.getItem('sieve.theme')
+        } catch {}
         const theme =
           stored === 'light' || stored === 'dark'
             ? stored

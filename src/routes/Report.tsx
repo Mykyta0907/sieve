@@ -13,6 +13,7 @@ import {
   missingMustCount,
   verdictMeterTone,
 } from '../lib/format'
+import { safeHttpUrl } from '../lib/url'
 import {
   overrideCoverage,
   pushToast,
@@ -47,7 +48,9 @@ export function Report() {
             icon="inbox"
             title={t('inbox.emptyFilter.title')}
             body={t('inbox.empty.body')}
-            action={<Button onClick={() => navigate('/')}>{t('report.back')}</Button>}
+            action={
+              <Button onClick={() => void navigate('/')}>{t('report.back')}</Button>
+            }
           />
         </Panel>
       </>
@@ -84,6 +87,7 @@ function BackLink() {
 
 function ReportHead({ job }: { job: Job }) {
   const { posting } = job
+  const href = safeHttpUrl(posting.url)
   const host = hostnameOf(posting.url)
 
   return (
@@ -97,14 +101,14 @@ function ReportHead({ job }: { job: Job }) {
             <span>{posting.location}</span>
           </>
         ) : null}
-        {posting.url ? (
+        {href ? (
           <>
             <span className="text-gray-300 dark:text-neutral-600">·</span>
             <a
               className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400"
-              href={posting.url}
+              href={href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               {host ?? t('report.openPosting')}
               <Icon name="external" size={12} />
@@ -278,7 +282,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
             <Button
               variant="primary"
               icon="file"
-              onClick={() => navigate(`/resume?job=${job.posting.id}`)}
+              onClick={() => void navigate(`/resume?job=${job.posting.id}`)}
             >
               {t('report.checkResume')}
             </Button>
@@ -286,7 +290,7 @@ function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
               icon="close"
               onClick={() => {
                 void setJobArchived(job.posting.id, true)
-                navigate('/')
+                void navigate('/')
                 pushToast(t('inbox.row.archived'), 'neutral', {
                   label: t('inbox.row.undo'),
                   run: () => void setJobArchived(job.posting.id, false),

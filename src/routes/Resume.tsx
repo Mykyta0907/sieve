@@ -18,7 +18,7 @@ import { t, tKey } from '../i18n'
 import { cx } from '../lib/cx'
 import { errorMessage } from '../lib/errors'
 import { formatDate } from '../lib/format'
-import { extractPdfText, PdfExtractionError } from '../lib/pdf'
+import { extractPdf, PdfExtractionError } from '../lib/pdf'
 import { loadResume, pushToast, saveResume, selectAnalysed, useAppState } from '../store/store'
 
 const CHECK_ICON: Record<AtsCheck['state'], IconName> = {
@@ -47,8 +47,6 @@ export function Resume() {
     void loadResume()
   }, [])
 
-  // A report is only valid for the posting it was run against, so switching the
-  // target invalidates it during render rather than one paint later.
   const [scopedTo, setScopedTo] = useState(jobId)
   if (jobId !== scopedTo) {
     setScopedTo(jobId)
@@ -84,7 +82,11 @@ export function Resume() {
             initial={resume?.text ?? ''}
             onCancel={resume ? () => setEditing(false) : undefined}
             onSave={async (text, source) => {
-              await saveResume(text, source)
+              try {
+                await saveResume(text, source)
+              } catch {
+                return
+              }
               setEditing(false)
               setReport(null)
             }}
@@ -297,9 +299,9 @@ function PasteForm({
     setUploadError(null)
     setUploading(true)
     try {
-      const extracted = await extractPdfText(file)
+      const { text: extracted, layout } = await extractPdf(file)
       setText(extracted)
-      setSource({ filename: file.name, format: 'pdf' })
+      setSource({ filename: file.name, format: 'pdf', layout })
     } catch (err) {
       setUploadError(
         err instanceof PdfExtractionError ? err.message : t('resume.upload.error'),

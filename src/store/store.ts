@@ -16,7 +16,6 @@ export interface Toast {
   id: number
   message: string
   tone: 'neutral' | 'ok' | 'bad'
-  /** Optional single action, e.g. undo a dismissal. */
   action?: { label: string; run: () => void }
 }
 
@@ -125,8 +124,6 @@ function applyEvent(event: JobEvent) {
 /* ---------------------------------- boot ------------------------------------ */
 
 let booted = false
-/** True once the transport has been open at least once, so we know a later
- * `open` is a *re*connect — the point where events during the drop went missing. */
 let everConnected = false
 
 export async function boot() {
@@ -150,8 +147,6 @@ export async function boot() {
   }
 }
 
-/** The transport has no replay: events lost during a drop must be recovered
- * over REST once the socket is back, or a job can stay stuck mid-flight forever. */
 async function resyncJobs() {
   try {
     const jobs = await api.listJobs()
@@ -177,7 +172,6 @@ export async function loadResume() {
 export async function submitPostings(input: string) {
   try {
     const acks = await api.submit(input)
-    // The acks land before any worker output; the transport fills in the rest.
     const jobs = await api.listJobs()
     set({ jobs })
     return acks
@@ -187,13 +181,20 @@ export async function submitPostings(input: string) {
   }
 }
 
+/*
+ * The three below are fire-and-forget from every call site: a row button has
+ * nothing to do with a failure beyond the toast already raised here. They
+ * resolve rather than rethrow, so `void action()` cannot leave an unhandled
+ * rejection behind. The save actions further down do rethrow — their callers
+ * await them and drive a spinner off the result.
+ */
+
 export async function retryJob(id: string) {
   try {
     await api.retry(id)
     patchJob(id, { status: 'QUEUED', error: undefined })
   } catch (err) {
     pushToast(errorMessage(err), 'bad')
-    throw err
   }
 }
 
@@ -203,7 +204,6 @@ export async function setJobArchived(id: string, archived: boolean) {
     patchJob(id, { archived })
   } catch (err) {
     pushToast(errorMessage(err), 'bad')
-    throw err
   }
 }
 
@@ -216,7 +216,6 @@ export async function overrideCoverage(
     await api.overrideCoverage(jobId, requirementId, coverage)
   } catch (err) {
     pushToast(errorMessage(err), 'bad')
-    throw err
   }
 }
 

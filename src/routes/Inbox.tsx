@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Job } from '../api/types'
-import { extractUrls } from '../api/mock/server'
 import { Meter } from '../components/charts/ScoreHero'
 import { JobStatusPill } from '../components/domain'
 import { Icon } from '../components/Icon'
 import { Button, EmptyState, IconButton, PageHead, Panel, Pill } from '../components/ui'
 import { t } from '../i18n'
 import { cx } from '../lib/cx'
+import { extractUrls } from '../lib/url'
 import {
   hostnameOf,
   missingMustCount,
@@ -167,6 +167,7 @@ function Compose() {
           : t('status.QUEUED'),
         'neutral',
       )
+    } catch {
     } finally {
       setBusy(false)
     }

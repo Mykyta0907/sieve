@@ -15,6 +15,7 @@ import {
 } from '../components/ui'
 import { t, tKey } from '../i18n'
 import { cx } from '../lib/cx'
+import { uniqueSlug } from '../lib/id'
 import { pushToast, saveProfile, useAppState } from '../store/store'
 
 const KINDS: BlockerKind[] = [
@@ -32,7 +33,6 @@ export function Filters() {
   const [draft, setDraft] = useState<ProfileT | null>(profile)
   const [saving, setSaving] = useState(false)
 
-  // Adopt the server copy whenever it changes identity (first load, or a save).
   const [syncedFrom, setSyncedFrom] = useState(profile)
   if (profile !== syncedFrom) {
     setSyncedFrom(profile)
@@ -57,6 +57,7 @@ export function Filters() {
     try {
       await saveProfile(draft)
       pushToast(t('filters.title'), 'ok')
+    } catch {
     } finally {
       setSaving(false)
     }
@@ -178,8 +179,7 @@ function AddRule({
       .filter(Boolean)
     if (!trimmedLabel || parsedTerms.length === 0) return
 
-    let id = trimmedLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-    while (existingIds.includes(id)) id = `${id}-1`
+    const id = uniqueSlug(trimmedLabel, existingIds, 'rule')
 
     onAdd({ id, label: trimmedLabel, kind, action, terms: parsedTerms, enabled: true, hits: 0 })
     setLabel('')

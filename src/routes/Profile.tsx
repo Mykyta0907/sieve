@@ -13,6 +13,7 @@ import {
   Select,
 } from '../components/ui'
 import { t, tKey } from '../i18n'
+import { uniqueSlug } from '../lib/id'
 import { pushToast, saveProfile, useAppState } from '../store/store'
 
 const CATEGORIES: SkillCategory[] = [
@@ -25,14 +26,18 @@ const CATEGORIES: SkillCategory[] = [
 ]
 const LEVELS: SkillLevel[] = ['learning', 'working', 'strong', 'expert']
 
+const MAX_YEARS = 40
+
+function clampYears(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(MAX_YEARS, Math.max(0, Math.round(value)))
+}
+
 export function Profile() {
   const { profile } = useAppState()
   const [draft, setDraft] = useState<ProfileT | null>(profile)
   const [saving, setSaving] = useState(false)
 
-  // Adopt the server copy whenever it changes identity (first load, or a save).
-  // Adjusting state during render is the supported pattern here; an effect would
-  // render the stale draft once first.
   const [syncedFrom, setSyncedFrom] = useState(profile)
   if (profile !== syncedFrom) {
     setSyncedFrom(profile)
@@ -57,6 +62,7 @@ export function Profile() {
     try {
       await saveProfile(draft)
       pushToast(t('profile.title'), 'ok')
+    } catch {
     } finally {
       setSaving(false)
     }
@@ -152,10 +158,10 @@ function SkillRow({
         className="tabular-nums col-span-2 sm:col-span-1"
         type="number"
         min={0}
-        max={40}
+        max={MAX_YEARS}
         value={skill.years}
         aria-label={`${t('profile.skills.years')} — ${skill.name}`}
-        onChange={(e) => onChange({ ...skill, years: Number(e.target.value) || 0 })}
+        onChange={(e) => onChange({ ...skill, years: clampYears(Number(e.target.value)) })}
       />
       <IconButton
         icon="trash"
@@ -181,9 +187,8 @@ function AddSkill({
   function submit() {
     const trimmed = name.trim()
     if (!trimmed) return
-    let id = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-    while (existingIds.includes(id)) id = `${id}-1`
-    onAdd({ id, name: trimmed, level, years, category })
+    const id = uniqueSlug(trimmed, existingIds, 'skill')
+    onAdd({ id, name: trimmed, level, years: clampYears(years), category })
     setName('')
     setYears(1)
   }
@@ -227,9 +232,9 @@ function AddSkill({
             id={id}
             type="number"
             min={0}
-            max={40}
+            max={MAX_YEARS}
             value={years}
-            onChange={(e) => setYears(Number(e.target.value) || 0)}
+            onChange={(e) => setYears(clampYears(Number(e.target.value)))}
           />
         )}
       </Field>

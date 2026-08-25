@@ -1,4 +1,6 @@
-import { mockServer } from './mock/server'
+import { t } from '../i18n'
+import { ApiError, NotImplementedError } from '../lib/errors'
+import { API_BASE_URL, jsonBody, requestJson, requestVoid } from './http'
 import type {
   AtsReport,
   CoverageState,
@@ -6,21 +8,14 @@ import type {
   Job,
   Profile,
   Resume,
+  ResumeDraft,
   ResumeSource,
   SubmitAck,
 } from './types'
 
-/**
- * The only surface the UI is allowed to call.
- *
- * Today it resolves to the in-memory mock. When the Nest API exists, implement
- * `HttpApi` against these same signatures and switch `api` on the env flag —
- * no component changes.
- */
 export interface SieveApi {
   listJobs(): Promise<Job[]>
   getJob(id: string): Promise<Job | undefined>
-  /** Returns immediately with QUEUED acks; results arrive over the transport. */
   submit(input: string): Promise<SubmitAck[]>
   retry(id: string): Promise<void>
   setArchived(id: string, archived: boolean): Promise<void>
@@ -40,62 +35,105 @@ export interface SieveApi {
   getInsights(): Promise<Insights>
 }
 
-export const API_BASE_URL: string | undefined = import.meta.env.VITE_API_URL
+/** A job is identified by `posting.id` — there is no separate job id. */
+const jobPath = (id: string) => `/jobs/${encodeURIComponent(id)}`
 
-/** Keeps the UI honest about latency it will really see. */
-const latency = (ms = 120) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+/**
+ * `SaveResumeDto.@MaxLength` on the backend. Checked here too: a long PDF
+ * extracts well past this, and the raw rejection names a DTO field rather than
+ * telling the reader their resume is too long.
+ */
+const MAX_RESUME_CHARS = 100_000
 
-const mockApi: SieveApi = {
-  async listJobs() {
-    await latency()
-    return mockServer.listJobs()
+const httpApi: SieveApi = {
+  listJobs() {
+    return requestJson<Job[]>('/jobs')
   },
+
   async getJob(id) {
-    await latency(60)
-    return mockServer.getJob(id)
+    try {
+      return await requestJson<Job>(jobPath(id))
+    } catch (err) {
+      // An unknown id is a legitimate answer here, not a failure to report.
+      if (err instanceof ApiError && err.status === 404) return undefined
+      throw err
+    }
   },
-  async submit(input) {
-    await latency(180)
-    return mockServer.submit(input)
+
+  submit(input) {
+    // Acks come back before any processing; the rest arrives over the socket.
+    return requestJson<SubmitAck[]>('/jobs', { method: 'POST', ...jsonBody({ input }) })
   },
-  async retry(id) {
-    await latency(80)
-    mockServer.retry(id)
+
+  retry(id) {
+    return requestVoid(`${jobPath(id)}/retry`, { method: 'POST' })
   },
-  async setArchived(id, archived) {
-    await latency(50)
-    mockServer.setArchived(id, archived)
+
+  setArchived(id, archived) {
+    // Archiving emits no socket event — callers patch their own state.
+    return requestVoid(jobPath(id), { method: 'PATCH', ...jsonBody({ archived }) })
   },
-  async overrideCoverage(jobId, requirementId, coverage) {
-    await latency(50)
-    mockServer.overrideCoverage(jobId, requirementId, coverage)
+
+  overrideCoverage(jobId, requirementId, coverage) {
+    // The rescored report arrives as a `job.done` event, not in this response.
+    return requestVoid(
+      `${jobPath(jobId)}/requirements/${encodeURIComponent(requirementId)}`,
+      { method: 'PATCH', ...jsonBody({ coverage }) },
+    )
   },
-  async getProfile() {
-    await latency(80)
-    return mockServer.getProfile()
+
+  getProfile() {
+    return requestJson<Profile>('/profile')
   },
-  async saveProfile(profile) {
-    await latency(220)
-    return mockServer.saveProfile(profile)
+
+  saveProfile(profile) {
+    // A full replace: skills and rules missing from the body are deleted.
+    return requestJson<Profile>('/profile', { method: 'PUT', ...jsonBody(profile) })
   },
+
   async getResume() {
-    await latency(80)
-    return mockServer.getResume()
+    try {
+      return await requestJson<Resume>('/resume')
+    } catch (err) {
+      // "Never uploaded" is the normal first-run state, not a failure. The
+      // backend says so with a 404; the route wants a null.
+      if (err instanceof ApiError && err.status === 404) return null
+      throw err
+    }
   },
-  async saveResume(text, source) {
-    await latency(160)
-    return mockServer.saveResume(text, source)
+
+  saveResume(text, source) {
+    if (text.length > MAX_RESUME_CHARS) {
+      return Promise.reject(
+        new Error(
+          t('resume.tooLong', { count: text.length, limit: MAX_RESUME_CHARS }),
+        ),
+      )
+    }
+
+    // The backend takes no files: the PDF is parsed here and only its text and
+    // layout signals travel. Pasted text has no file, hence the placeholder.
+    const draft: ResumeDraft = {
+      filename: source?.filename ?? t('resume.source.pasted'),
+      format: source?.format ?? 'pasted',
+      text,
+      layout: source?.layout,
+    }
+    return requestJson<Resume>('/resume', { method: 'PUT', ...jsonBody(draft) })
   },
-  async runAtsCheck(jobId) {
-    await latency(900)
-    return mockServer.runAtsCheck(jobId)
+
+  runAtsCheck(jobId) {
+    // A bare `{}` is a valid body — without a job there is nothing to compare
+    // keywords against, and the checks array comes back one entry shorter.
+    return requestJson<AtsReport>('/ats', { method: 'POST', ...jsonBody({ jobId }) })
   },
-  async getInsights() {
-    await latency(140)
-    return mockServer.getInsights()
+
+  /* Declared in the contract, still absent from the backend. */
+  getInsights() {
+    return Promise.reject(new NotImplementedError('GET /insights'))
   },
 }
 
-export const api: SieveApi = mockApi
+export const api: SieveApi = httpApi
 
-export const usingMockApi = API_BASE_URL === undefined
+export { API_BASE_URL }
