@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Profile as ProfileT, Skill, SkillCategory, SkillLevel } from '../api/types'
-import { Icon } from '../components/Icon'
+import { Icon } from '../components/ui/icon.tsx'
 import {
   Button,
   EmptyState,

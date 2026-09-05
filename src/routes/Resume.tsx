@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { AtsCheck, AtsReport, ResumeSource } from '../api/types'
 import { ScoreHero } from '../components/charts/ScoreHero'
-import { Icon, type IconName } from '../components/Icon'
+import { Icon, type IconName } from '../components/ui/icon.tsx'
 import {
   Button,
   EmptyState,

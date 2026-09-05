@@ -1,7 +1,7 @@
-import type { CoverageState, Job, Verdict } from '../api/types'
-import { t, tKey } from '../i18n'
-import { COVERAGE_ICON, COVERAGE_TONE, VERDICT_ICON, VERDICT_TONE } from '../lib/format'
-import { Pill } from './ui'
+import type { CoverageState, Job, Verdict } from '../../api/types.ts'
+import { t, tKey } from '../../i18n'
+import { COVERAGE_ICON, COVERAGE_TONE, VERDICT_ICON, VERDICT_TONE } from '../../lib/format.ts'
+import { Pill } from './pill.tsx'
 
 export function VerdictPill({ verdict }: { verdict: Verdict }) {
   return (

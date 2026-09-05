@@ -11,9 +11,6 @@
     />
     <title>Sieve — job posting triage</title>
     <script>
-      // Set the theme before first paint so the page never flashes the wrong one.
-      // localStorage throws when storage is disabled, so the read is guarded —
-      // an unhandled throw here would leave the page on the wrong theme.
       ;(() => {
         let stored = null
         try {

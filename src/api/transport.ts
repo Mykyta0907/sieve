@@ -10,7 +10,6 @@ export interface Transport {
 const RECONNECT_BASE_MS = 500
 const RECONNECT_MAX_MS = 15_000
 
-/** Origin rejected by the gateway — reconnecting cannot fix a config mismatch. */
 const CLOSE_POLICY_VIOLATION = 1008
 
 const EVENT_TYPES = new Set<string>([
@@ -21,17 +20,12 @@ const EVENT_TYPES = new Set<string>([
   'job.auto_skipped',
 ])
 
-/** `http://host` → `ws://host/jobs`, `https://host` → `wss://host/jobs`. */
 export function jobsSocketUrl(base: string): string {
   const url = new URL('/jobs', base)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   return url.toString()
 }
 
-/**
- * The channel is server-to-client only and never replays, so anything missed
- * during a drop is gone. Callers re-read `GET /jobs` on every `open`.
- */
 function parseJobEvent(raw: unknown): JobEvent | null {
   if (typeof raw !== 'string') return null
 
@@ -81,8 +75,6 @@ function createWebSocketTransport(url: string): Transport {
       for (const listener of eventListeners) listener(event)
     })
 
-    // An 'error' is always followed by 'close', so reconnects hang off 'close'
-    // alone and a failed connect cannot schedule two retries.
     socket.addEventListener('close', (closed: CloseEvent) => {
       setState('closed')
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { BlockerKind, Profile as ProfileT, Rule, RuleAction } from '../api/types'
-import { Icon } from '../components/Icon'
+import { Icon } from '../components/ui/icon.tsx'
 import {
   Button,
   EmptyState,
