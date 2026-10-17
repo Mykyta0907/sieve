@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Icon, type IconName } from '../components/ui/icon.tsx'
-import { IconButton } from '../components/ui'
+import { IconButton } from '../components/ui/icon-button.tsx'
 import { cx } from '../lib/cx'
 import { t, tKey } from '../i18n'
 import { dismissToast, selectPending, useAppState } from '../store/store'
