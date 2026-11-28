@@ -214,6 +214,10 @@ export async function overrideCoverage(
 ) {
   try {
     await api.overrideCoverage(jobId, requirementId, coverage)
+    // The recomputed report normally arrives as `job.done` over the socket, but
+    // the socket may be down — fetch it directly so the UI never stays stale.
+    const job = await api.getJob(jobId)
+    if (job) upsertJob(job)
   } catch (err) {
     pushToast(errorMessage(err), 'bad')
   }
