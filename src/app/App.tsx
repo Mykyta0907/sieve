@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Filters } from '../routes/Filters'
 import { Inbox } from '../routes/Inbox'
 import { Insights } from '../routes/Insights'
@@ -15,6 +16,7 @@ export function App() {
   }, [])
 
   return (
+    <ErrorBoundary>
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
@@ -28,5 +30,6 @@ export function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   )
 }

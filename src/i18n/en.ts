@@ -281,6 +281,8 @@ export const en = {
   'common.retry': 'Retry',
   'common.dismiss': 'Dismiss',
   'common.errorFallback': 'Something went wrong. Try again.',
+  'common.errorBoundary.body': 'The page crashed while rendering. Reloading usually fixes it.',
+  'common.errorBoundary.reload': 'Reload',
   'common.now': 'just now',
   'common.minutesAgo': '{count}m ago',
   'common.hoursAgo': '{count}h ago',
