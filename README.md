@@ -43,7 +43,7 @@
 Резюме та ATS підключені до бекенду; PDF розбирається на клієнті, а на сервер іде
 текст плюс сигнали розкладки (`layout`). Insights бекенд ще не віддає — метод
 `SieveApi.getInsights` кидає `NotImplementedError`, а роут показує стан
-«Not connected yet» (див. `docs/resume-insights-requirements.md`).
+«Not connected yet».
 
 Стан застосунку — простий зовнішній стор на `useSyncExternalStore`
 (`src/store/store.ts`), без Redux/Zustand.

@@ -31,3 +31,6 @@ dist-ssr
 .impeccable
 CLAUDE.md
 /analysis/
+
+tsconfig.tsbuildinfo
+*.tsbuildinfo
