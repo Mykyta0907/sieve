@@ -12,6 +12,7 @@ import { SaveBar } from "../components/widgets/savebar.tsx";
 import { t, tKey } from "../i18n";
 import { uniqueSlug } from "../lib/id";
 import { pushToast, saveProfile, useAppState } from "../store/store";
+import { SignInGate } from "../components/widgets/sign-in-gate";
 
 
 const CATEGORIES: SkillCategory[] = [
@@ -37,7 +38,7 @@ function clampYears(value: number): number {
 }
 
 export function Profile() {
-  const { profile } = useAppState();
+  const { profile, session } = useAppState();
   const [draft, setDraft] = useState<ProfileT | null>(profile);
   const [saving, setSaving] = useState(false);
 
@@ -48,6 +49,7 @@ export function Profile() {
   }
 
   if (!draft || !profile) {
+    if (!session) return <SignInGate icon="user" />;
     return (
         <Panel flush>
           <EmptyState icon="user" title={ t("common.loading") } body="" />

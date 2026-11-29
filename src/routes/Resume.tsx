@@ -17,6 +17,7 @@ import { errorMessage } from "../lib/errors";
 import { formatDate } from "../lib/format";
 import { extractPdf, PdfExtractionError } from "../lib/pdf";
 import { loadResume, pushToast, saveResume, selectAnalysed, useAppState } from "../store/store";
+import { SignInGate } from "../components/widgets/sign-in-gate";
 
 
 const CHECK_ICON: Record<AtsCheck["state"], IconName> = {
@@ -32,7 +33,7 @@ const CHECK_ICON_TONE: Record<AtsCheck["state"], string> = {
 };
 
 export function Resume() {
-  const { resume, resumeLoaded, jobs } = useAppState();
+  const { resume, resumeLoaded, jobs, session } = useAppState();
   const [params, setParams] = useSearchParams();
   const [report, setReport] = useState<AtsReport | null>(null);
   const [running, setRunning] = useState(false);
@@ -43,7 +44,7 @@ export function Resume() {
 
   useEffect(() => {
     void loadResume();
-  }, []);
+  }, [session]);
 
   const [scopedTo, setScopedTo] = useState(jobId);
   if (jobId !== scopedTo) {
@@ -63,6 +64,8 @@ export function Resume() {
       setRunning(false);
     }
   }
+
+  if (!session) return <SignInGate icon="file" />;
 
   if (!resumeLoaded) {
     return (

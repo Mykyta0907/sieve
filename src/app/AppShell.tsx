@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Icon, type IconName } from '../components/ui/icon.tsx'
+import { Button } from '../components/ui/button.tsx'
 import { IconButton } from '../components/ui/icon-button.tsx'
 import { cx } from '../lib/cx'
 import { t, tKey } from '../i18n'
-import { dismissToast, selectPending, useAppState } from '../store/store'
+import { openSignIn, selectPending, signOut, useAppState } from '../store/store'
 import { toggleTheme, useTheme } from './theme'
 
 function BrandMark() {
@@ -50,7 +51,7 @@ const CONN_DOT: Record<'connecting' | 'open' | 'closed', string> = {
 }
 
 export function AppShell() {
-  const { connection, jobs, toasts } = useAppState()
+  const { connection, jobs, session } = useAppState()
   const theme = useTheme()
 
   const pending = selectPending(jobs).length
@@ -96,13 +97,15 @@ export function AppShell() {
         </nav>
 
         <div className="flex flex-row items-center gap-2 ml-auto pt-0 border-t-0 lg:ml-0 lg:flex-col lg:items-stretch lg:gap-3 lg:pt-4 lg:border-t lg:border-gray-200 dark:lg:border-neutral-800">
-          <p
-            className="flex items-center gap-2 px-2 text-xs text-gray-500 dark:text-neutral-400"
-            title={tKey(`conn.${connection}Hint`)}
-          >
-            <span className={cx('size-[7px] rounded-full flex-none', CONN_DOT[connection])} />
-            <span className="hidden lg:inline">{tKey(`conn.${connection}`)}</span>
-          </p>
+          {session ? (
+            <p
+              className="flex items-center gap-2 px-2 text-xs text-gray-500 dark:text-neutral-400"
+              title={tKey(`conn.${connection}Hint`)}
+            >
+              <span className={cx('size-[7px] rounded-full flex-none', CONN_DOT[connection])} />
+              <span className="hidden lg:inline">{tKey(`conn.${connection}`)}</span>
+            </p>
+          ) : null}
           <div className="flex items-center gap-2 justify-between px-2">
             <span className="hidden lg:inline text-xs text-gray-400 dark:text-neutral-500">
               {theme === 'dark' ? 'Dark' : 'Light'}
@@ -113,6 +116,21 @@ export function AppShell() {
               onClick={toggleTheme}
             />
           </div>
+          {session ? (
+            <div className="flex items-center gap-2 justify-between px-2">
+              <span
+                className="hidden lg:inline min-w-0 truncate text-xs text-gray-400 dark:text-neutral-500"
+                title={t('auth.signedInAs', { email: session.user.email })}
+              >
+                {session.user.name ?? session.user.email}
+              </span>
+              <IconButton icon="logout" label={t('auth.signOut')} onClick={signOut} />
+            </div>
+          ) : (
+            <Button variant="secondary" size="sm" icon="user" onClick={openSignIn}>
+              {t('auth.signIn')}
+            </Button>
+          )}
         </div>
       </aside>
 
@@ -122,46 +140,6 @@ export function AppShell() {
         </div>
       </main>
 
-      <div
-        className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"
-        role="status"
-        aria-live="polite"
-      >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className="flex items-center gap-3 py-2 pr-2 pl-4 bg-gray-100 border border-gray-300 rounded-full shadow-lg text-sm pointer-events-auto motion-safe:animate-[toast-in_190ms_ease-out] dark:bg-neutral-800 dark:border-neutral-600"
-          >
-            <span
-              className={cx(
-                'size-1.5 rounded-full flex-none',
-                toast.tone === 'ok' && 'bg-green-500',
-                toast.tone === 'bad' && 'bg-red-500',
-                toast.tone === 'neutral' && 'bg-gray-400',
-              )}
-            />
-            <span>{toast.message}</span>
-            {toast.action ? (
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-md font-medium h-8 px-3 text-sm bg-transparent text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
-                onClick={() => {
-                  toast.action?.run()
-                  dismissToast(toast.id)
-                }}
-              >
-                {toast.action.label}
-              </button>
-            ) : (
-              <IconButton
-                icon="close"
-                label={t('common.dismiss')}
-                onClick={() => dismissToast(toast.id)}
-              />
-            )}
-          </div>
-        ))}
-      </div>
     </div>
   )
 }

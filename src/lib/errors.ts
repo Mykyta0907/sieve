@@ -11,6 +11,13 @@ export class ApiError extends Error {
   }
 }
 
+export class AuthRequiredError extends Error {
+  constructor() {
+    super(t("auth.required"));
+    this.name = "AuthRequiredError";
+  }
+}
+
 export class NotImplementedError extends Error {
   readonly endpoint: string;
 

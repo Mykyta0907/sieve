@@ -22,6 +22,7 @@ export type IconName =
   | 'signal'
   | 'filter'
   | 'edit'
+  | 'logout'
 
 const paths: Record<IconName, ReactNode> = {
   check: <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />,
@@ -107,6 +108,12 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   filter: <path d="M4.5 6h15l-5.7 6.75v5.4l-3.6 2.1v-7.5L4.5 6Z" />,
+  logout: (
+    <>
+      <path d="M9.75 4.5H6.75a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h3" />
+      <path d="M14.25 8.25 18 12l-3.75 3.75M18 12H9.75" />
+    </>
+  ),
   edit: (
     <>
       <path d="M4.5 19.5h4.05L19.2 8.85a1.9 1.9 0 0 0 0-2.7l-1.35-1.35a1.9 1.9 0 0 0-2.7 0L4.5 15.45v4.05Z" />

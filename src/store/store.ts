@@ -1,8 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { api } from '../api/client'
+import {
+  clearSession,
+  getSession,
+  getToken,
+  saveSession,
+  setUnauthorizedHandler,
+} from '../api/session'
 import { transport } from '../api/transport'
-import { errorMessage } from '../lib/errors'
+import { t } from '../i18n'
+import { AuthRequiredError, errorMessage } from '../lib/errors'
 import type {
+  AuthSession,
   ConnectionState,
   CoverageState,
   Job,
@@ -20,6 +29,8 @@ export interface Toast {
 }
 
 export interface AppState {
+  session: AuthSession | null
+  signInOpen: boolean
   jobs: Job[]
   jobsLoaded: boolean
   profile: Profile | null
@@ -29,9 +40,14 @@ export interface AppState {
   toasts: Toast[]
 }
 
+const initialSession = getSession()
+
+// Guests have nothing to load, so their (empty) inbox counts as loaded.
 let state: AppState = {
+  session: initialSession,
+  signInOpen: false,
   jobs: [],
-  jobsLoaded: false,
+  jobsLoaded: initialSession === null,
   profile: null,
   resume: null,
   resumeLoaded: false,
@@ -124,27 +140,80 @@ function applyEvent(event: JobEvent) {
 /* ---------------------------------- boot ------------------------------------ */
 
 let booted = false
-let everConnected = false
 
-export async function boot() {
+export function boot() {
   if (booted) return
   booted = true
 
   transport.subscribe(applyEvent)
   transport.onStateChange((connection) => {
     set({ connection })
-    if (connection !== 'open') return
-    if (everConnected) void resyncJobs()
-    everConnected = true
+    // `open` means the socket is authorised; events sent before that were
+    // missed, so catch up from the REST list every time.
+    if (connection === 'open') void resyncJobs()
+  })
+  setUnauthorizedHandler((rejectedToken) => {
+    // A rejection for a token we have already replaced or dropped is stale.
+    if (getToken() === rejectedToken) endSession(t('auth.sessionExpired'))
   })
 
+  if (state.session) void startWorkspace(state.session)
+}
+
+async function startWorkspace(session: AuthSession) {
+  transport.start(session.accessToken)
   try {
     const [jobs, profile] = await Promise.all([api.listJobs(), api.getProfile()])
+    // The user may have signed out (or in as someone else) while we waited.
+    if (state.session?.accessToken !== session.accessToken) return
     set({ jobs, profile, jobsLoaded: true })
   } catch (err) {
+    if (state.session?.accessToken !== session.accessToken) return
     set({ jobsLoaded: true })
     pushToast(errorMessage(err), 'bad')
   }
+}
+
+/* ---------------------------------- auth ------------------------------------ */
+
+/*
+ * Exchanges a Google ID token for our session. First sign-in doubles as
+ * registration: the backend creates the account. Rethrows so the sign-in
+ * dialog can show the error inline, next to the button.
+ */
+export async function signInWithGoogle(idToken: string) {
+  const session = await api.loginWithGoogle(idToken)
+  saveSession(session)
+  set({ session, signInOpen: false, jobsLoaded: false })
+  void startWorkspace(session)
+}
+
+export function openSignIn() {
+  set({ signInOpen: true })
+}
+
+export function closeSignIn() {
+  if (state.signInOpen) set({ signInOpen: false })
+}
+
+export function signOut() {
+  endSession()
+}
+
+function endSession(notice?: string) {
+  if (!state.session) return
+  clearSession()
+  transport.stop()
+  set({
+    session: null,
+    signInOpen: false,
+    jobs: [],
+    jobsLoaded: true,
+    profile: null,
+    resume: null,
+    resumeLoaded: false,
+  })
+  if (notice) pushToast(notice, 'neutral')
 }
 
 async function resyncJobs() {
@@ -152,12 +221,12 @@ async function resyncJobs() {
     const jobs = await api.listJobs()
     set({ jobs })
   } catch (err) {
-    pushToast(errorMessage(err), 'bad')
+    if (state.session) pushToast(errorMessage(err), 'bad')
   }
 }
 
 export async function loadResume() {
-  if (state.resumeLoaded) return
+  if (!state.session || state.resumeLoaded) return
   try {
     const resume = await api.getResume()
     set({ resume, resumeLoaded: true })
@@ -170,6 +239,12 @@ export async function loadResume() {
 /* --------------------------------- actions ---------------------------------- */
 
 export async function submitPostings(input: string) {
+  // Guests may look around freely; the account is asked for only here, when
+  // there is something to analyse. The typed text stays in the composer.
+  if (!state.session) {
+    openSignIn()
+    throw new AuthRequiredError()
+  }
   try {
     const acks = await api.submit(input)
     const jobs = await api.listJobs()

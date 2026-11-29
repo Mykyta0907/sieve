@@ -14,6 +14,7 @@ import { t, tKey } from "../i18n";
 import { cx } from "../lib/cx";
 import { uniqueSlug } from "../lib/id";
 import { pushToast, saveProfile, useAppState } from "../store/store";
+import { SignInGate } from "../components/widgets/sign-in-gate";
 
 
 const KINDS: BlockerKind[] = [
@@ -30,7 +31,7 @@ const ACTIONS: RuleAction[] = [
 ];
 
 export function Filters() {
-  const { profile } = useAppState();
+  const { profile, session } = useAppState();
   const [draft, setDraft] = useState<ProfileT | null>(profile);
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +42,7 @@ export function Filters() {
   }
 
   if (!draft || !profile) {
+    if (!session) return <SignInGate icon="filter" />;
     return (
         <Panel flush>
           <EmptyState icon="filter" title={ t("common.loading") } body="" />

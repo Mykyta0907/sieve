@@ -2,6 +2,9 @@ import { API_BASE_URL } from './http'
 import type { ConnectionState, JobEvent } from './types'
 
 export interface Transport {
+  /** Opens the socket and authorises it with the access token; reconnects on drops. */
+  start(token: string): void
+  stop(): void
   subscribe(listener: (event: JobEvent) => void): () => void
   getState(): ConnectionState
   onStateChange(listener: (state: ConnectionState) => void): () => void
@@ -26,7 +29,9 @@ export function jobsSocketUrl(base: string): string {
   return url.toString()
 }
 
-function parseJobEvent(raw: unknown): JobEvent | null {
+type SocketMessage = { kind: 'auth.ok' } | { kind: 'event'; event: JobEvent } | null
+
+function parseSocketMessage(raw: unknown): SocketMessage {
   if (typeof raw !== 'string') return null
 
   let data: unknown
@@ -38,16 +43,19 @@ function parseJobEvent(raw: unknown): JobEvent | null {
 
   if (typeof data !== 'object' || data === null) return null
   const { type } = data as { type?: unknown }
+  if (type === 'auth.ok') return { kind: 'auth.ok' }
   if (typeof type !== 'string' || !EVENT_TYPES.has(type)) return null
 
-  return data as JobEvent
+  return { kind: 'event', event: data as JobEvent }
 }
 
 function createWebSocketTransport(url: string): Transport {
   const eventListeners = new Set<(event: JobEvent) => void>()
   const stateListeners = new Set<(state: ConnectionState) => void>()
 
-  let state: ConnectionState = 'connecting'
+  let state: ConnectionState = 'closed'
+  let socket: WebSocket | undefined
+  let token: string | undefined
   let attempt = 0
   let retryTimer: number | undefined
 
@@ -58,30 +66,42 @@ function createWebSocketTransport(url: string): Transport {
   }
 
   const connect = () => {
-    setState('connecting')
-    const socket = new WebSocket(url)
+    if (token === undefined) return
+    const authToken = token
 
-    socket.addEventListener('open', () => {
-      attempt = 0
-      setState('open')
+    setState('connecting')
+    const ws = new WebSocket(url)
+    socket = ws
+
+    // Browsers cannot set headers on a WebSocket, so the backend expects the
+    // token as the first message and answers `auth.ok` — only then is it live.
+    ws.addEventListener('open', () => {
+      ws.send(JSON.stringify({ event: 'auth', data: { token: authToken } }))
     })
 
-    socket.addEventListener('message', (message: MessageEvent<unknown>) => {
-      const event = parseJobEvent(message.data)
-      if (!event) {
+    ws.addEventListener('message', (message: MessageEvent<unknown>) => {
+      const parsed = parseSocketMessage(message.data)
+      if (!parsed) {
         console.warn('[sieve] ignoring unrecognised socket payload', message.data)
         return
       }
-      for (const listener of eventListeners) listener(event)
+      if (parsed.kind === 'auth.ok') {
+        attempt = 0
+        setState('open')
+        return
+      }
+      for (const listener of eventListeners) listener(parsed.event)
     })
 
-    socket.addEventListener('close', (closed: CloseEvent) => {
+    ws.addEventListener('close', (closed: CloseEvent) => {
+      // `stop()` or a newer `start()` replaced this socket — nothing to do.
+      if (socket !== ws) return
       setState('closed')
 
       if (closed.code === CLOSE_POLICY_VIOLATION) {
         console.error(
-          `[sieve] socket rejected by ${url} (code 1008) — the frontend origin ` +
-            'does not match CORS_ORIGIN on the backend.',
+          `[sieve] socket rejected by ${url} (code 1008: ${closed.reason || 'no reason'}) — ` +
+            'the frontend origin does not match CORS_ORIGIN, or the access token is invalid.',
         )
         return
       }
@@ -93,9 +113,23 @@ function createWebSocketTransport(url: string): Transport {
     })
   }
 
-  connect()
+  const stop = () => {
+    token = undefined
+    window.clearTimeout(retryTimer)
+    const previous = socket
+    socket = undefined
+    previous?.close()
+    setState('closed')
+  }
 
   return {
+    start: (nextToken) => {
+      stop()
+      token = nextToken
+      attempt = 0
+      connect()
+    },
+    stop,
     subscribe: (listener) => {
       eventListeners.add(listener)
       return () => eventListeners.delete(listener)

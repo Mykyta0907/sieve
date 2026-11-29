@@ -88,6 +88,7 @@ pnpm exec tsc -b --noEmit   # окремого скрипту typecheck нема
 | Змінна         | Призначення                                                                         |
 |----------------|-------------------------------------------------------------------------------------|
 | `VITE_API_URL` | Базовий URL бекенду; звідси ж виводиться WS-адреса. Дефолт `http://localhost:3000`. |
+| `VITE_GOOGLE_CLIENT_ID` | OAuth Web client ID з Google Cloud Console (той самий, що `GOOGLE_CLIENT_ID` на бекенді). Origin фронтенду має бути в «Authorised JavaScript origins». Без нього екран входу покаже підказку. |
 
 Бекенд пускає рівно один origin — той, що заданий у його `CORS_ORIGIN`
 (дефолт `http://localhost:5173`). Якщо dev-сервер піднявся на іншому порті,

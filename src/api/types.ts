@@ -207,3 +207,15 @@ export interface SubmitAck {
   jobId: string;
   status: Extract<JobStatus, "QUEUED">;
 }
+
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name?: string;
+}
+
+export interface AuthSession {
+  accessToken: string;
+  user: AuthUser;
+}

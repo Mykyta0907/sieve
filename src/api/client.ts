@@ -3,6 +3,7 @@ import { ApiError, NotImplementedError } from "../lib/errors";
 import { API_BASE_URL, jsonBody, requestJson, requestVoid } from "./http";
 import type {
   AtsReport,
+  AuthSession,
   CoverageState,
   Insights,
   Job,
@@ -15,6 +16,8 @@ import type {
 
 
 export interface SieveApi {
+  loginWithGoogle(idToken: string): Promise<AuthSession>;
+
   listJobs(): Promise<Job[]>;
   getJob(id: string): Promise<Job | undefined>;
   submit(input: string): Promise<SubmitAck[]>;
@@ -41,6 +44,10 @@ const jobPath = (id: string) => `/jobs/${ encodeURIComponent(id) }`;
 const MAX_RESUME_CHARS = 100_000;
 
 const httpApi: SieveApi = {
+  loginWithGoogle(idToken) {
+    return requestJson<AuthSession>("/auth/google", { method: "POST", ...jsonBody({ idToken }) });
+  },
+
   listJobs() {
     return requestJson<Job[]>("/jobs");
   },

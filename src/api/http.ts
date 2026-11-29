@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { ApiError } from "../lib/errors";
+import { getToken, reportUnauthorized } from "./session";
 
 
 export const API_BASE_URL: string =
@@ -36,14 +37,19 @@ async function readErrorMessage(response: Response): Promise<string> {
 }
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
+  const token = getToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${ token }`);
+
   let response: Response;
   try {
-    response = await fetch(`${ API_BASE_URL }${ path }`, init);
+    response = await fetch(`${ API_BASE_URL }${ path }`, { ...init, headers });
   }
   catch {
     throw new ApiError(0, t("error.offline"));
   }
 
+  if (response.status === 401 && token) reportUnauthorized(token);
   if (!response.ok) throw new ApiError(response.status, await readErrorMessage(response));
   return response;
 }
