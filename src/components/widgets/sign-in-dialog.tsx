@@ -62,7 +62,8 @@ export function SignInDialog() {
           </p>
         </div>
         {GOOGLE_CLIENT_ID ? (
-          <div ref={buttonRef} style={{ minHeight: 44, minWidth: BUTTON_WIDTH }} />
+          // GIS renders a light-scheme iframe; matching it keeps the iframe transparent on the dark page.
+          <div ref={buttonRef} style={{ minHeight: 44, minWidth: BUTTON_WIDTH, colorScheme: 'light' }} />
         ) : (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {t('auth.notConfigured.body')}
