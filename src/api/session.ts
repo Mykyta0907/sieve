@@ -37,7 +37,6 @@ export function saveSession(session: AuthSession) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
   } catch {
-    // Storage may be blocked; the session then simply lasts until reload.
   }
 }
 
@@ -46,14 +45,9 @@ export function clearSession() {
   try {
     localStorage.removeItem(STORAGE_KEY)
   } catch {
-    // Nothing to clean up if storage is unavailable.
   }
 }
 
-/*
- * Called with the token that a rejected (401) request was sent with, so the
- * owner can ignore a stale rejection that arrives after a fresh sign-in.
- */
 type UnauthorizedHandler = (rejectedToken: string) => void
 
 let onUnauthorized: UnauthorizedHandler = () => {}

@@ -3,7 +3,6 @@
 @import '@fontsource/ibm-plex-mono/500.css';
 @import 'tailwindcss';
 
-/* Class-based dark mode: theme.ts toggles `dark` on <html>, dark is the default. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -78,7 +77,6 @@
   }
 }
 
-/* Indeterminate stage progress — scaleX, not width, to stay off the layout thread. */
 @keyframes stage-run {
   from {
     transform: scaleX(0.45);

@@ -16,7 +16,6 @@ import { extractUrls } from "../lib/url";
 import { hostnameOf, missingMustCount, relativeTime, verdictMeterTone } from "../lib/format";
 import { pushToast, retryJob, selectPending, setJobArchived, submitPostings, useAppState } from "../store/store";
 
-
 type FilterId = "all" | "active" | "done" | "skipped" | "failed"
 
 const FILTERS: Array<{ id: FilterId; label: () => string }> = [
@@ -134,8 +133,6 @@ export function Inbox() {
   );
 }
 
-/* --------------------------------- compose ---------------------------------- */
-
 function Compose() {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -229,8 +226,6 @@ function Compose() {
       </form>
   );
 }
-
-/* ---------------------------------- rows ------------------------------------ */
 
 const STAGE_PROGRESS: Record<string, number> = {
   fetching: 25,

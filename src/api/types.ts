@@ -79,7 +79,6 @@ export interface Job {
   archived?: boolean;
 }
 
-
 export type SkillLevel = "learning" | "working" | "strong" | "expert"
 
 export type SkillCategory =
@@ -116,7 +115,6 @@ export interface Profile {
   skills: Skill[];
   rules: Rule[];
 }
-
 
 export type AtsCheckState = "pass" | "warn" | "fail"
 
@@ -160,7 +158,6 @@ export interface Resume {
   updatedAt: string;
 }
 
-/** Everything `PUT /resume` needs; the text is parsed client-side. */
 export interface ResumeDraft {
   filename: string;
   format: ResumeFormat;
@@ -178,7 +175,6 @@ export interface AtsReport {
   checkedAt: string;
 }
 
-
 export interface DemandRow {
   skill: string;
   demand: number;
@@ -193,7 +189,6 @@ export interface Insights {
   medianScore: number;
 }
 
-
 export type JobEvent =
     | { type: "job.queued"; job: Job }
     | { type: "job.stage"; jobId: string; stage: JobStage }
@@ -207,7 +202,6 @@ export interface SubmitAck {
   jobId: string;
   status: Extract<JobStatus, "QUEUED">;
 }
-
 
 export interface AuthUser {
   id: string;

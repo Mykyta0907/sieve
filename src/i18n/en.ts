@@ -68,7 +68,6 @@ export const en = {
   'confidence.medium': 'Medium confidence',
   'confidence.low.hint': 'The extractor was unsure. Correct it if it read the posting wrong.',
 
-  /* ------------------------------- inbox ------------------------------- */
   'inbox.title': 'Inbox',
   'inbox.subtitle': '{done} analysed · {pending} in flight',
   'inbox.compose.label': 'Job posting URL or pasted text',
@@ -110,7 +109,6 @@ export const en = {
   'inbox.batch.queued': '{count} postings queued',
   'inbox.batch.progress': '{done} of {total} analysed',
 
-  /* ------------------------------- report ------------------------------- */
   'report.back': 'Back to inbox',
   'report.score.label': 'Match',
   'report.score.caption': 'Weighted by must-haves. Nice-to-haves move it a little.',
@@ -153,7 +151,6 @@ export const en = {
   'error.offline': 'Cannot reach the server. Check that the backend is running.',
   'error.http': 'The server rejected the request ({status}).',
 
-  /* ------------------------------- profile ------------------------------- */
   'profile.title': 'Profile',
   'profile.subtitle': 'What every posting gets measured against.',
   'profile.skills.title': 'Stack',
@@ -179,7 +176,6 @@ export const en = {
   'category.infra': 'Infrastructure',
   'category.tooling': 'Tooling',
 
-  /* -------------------------------- filters -------------------------------- */
   'nav.filters': 'Filters',
   'filters.title': 'Auto-filters',
   'filters.subtitle':
@@ -212,7 +208,6 @@ export const en = {
   'blockerKind.education': 'Education',
   'blockerKind.other': 'Other',
 
-  /* -------------------------------- resume -------------------------------- */
   'resume.title': 'ATS check',
   'resume.subtitle':
     'Whether your resume survives the automated screen — separate from whether you fit the job.',
@@ -264,7 +259,6 @@ export const en = {
   'resume.upload.hint': 'Or upload a PDF to fill the text in below.',
   'resume.upload.error': 'Could not read that file. Try pasting the text instead.',
 
-  /* ------------------------------- insights ------------------------------- */
   'insights.title': 'Demand',
   'insights.subtitle': 'What the postings you analysed keep asking for.',
   'insights.analysed': 'Across {count} analysed postings',
@@ -290,7 +284,6 @@ export const en = {
   'insights.unavailable.body':
     'Demand insights are not part of the backend yet. Matching and the inbox still work.',
 
-  /* -------------------------------- common -------------------------------- */
   'common.cancel': 'Cancel',
   'common.save': 'Save',
   'common.close': 'Close',
