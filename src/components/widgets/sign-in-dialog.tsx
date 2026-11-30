@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../../app/theme'
 import { t } from '../../i18n'
 import { errorMessage } from '../../lib/errors'
-import { GOOGLE_CLIENT_ID, mountGoogleButton, startGoogleRedirect } from '../../lib/google-identity'
+import { GOOGLE_CLIENT_ID, mountGoogleButton } from '../../lib/google-identity'
 import { closeSignIn, signInWithGoogle, useAppState } from '../../store/store'
-import { Button } from '../ui/button'
 import { IconButton } from '../ui/icon-button'
 
 const BUTTON_WIDTH = 280
@@ -63,15 +62,7 @@ export function SignInDialog() {
           </p>
         </div>
         {GOOGLE_CLIENT_ID ? (
-          <>
-            <div ref={buttonRef} style={{ minHeight: 44, minWidth: BUTTON_WIDTH }} />
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-xs text-gray-500 dark:text-neutral-400">{t('auth.redirectHint')}</p>
-              <Button variant="ghost" size="sm" onClick={startGoogleRedirect}>
-                {t('auth.redirect')}
-              </Button>
-            </div>
-          </>
+          <div ref={buttonRef} style={{ minHeight: 44, minWidth: BUTTON_WIDTH }} />
         ) : (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {t('auth.notConfigured.body')}

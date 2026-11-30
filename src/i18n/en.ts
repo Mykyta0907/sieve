@@ -12,12 +12,6 @@ export const en = {
   'auth.signedInAs': 'Signed in as {email}',
   'auth.sessionExpired': 'Your session expired. Sign in again.',
   'auth.scriptFailed': 'Could not load Google Sign-In. Check your connection and reload.',
-  'auth.redirect': 'Continue in this window',
-  'auth.redirectHint': 'Popup blocked? Sign in on Google’s page instead.',
-  'auth.callback.working': 'Signing you in…',
-  'auth.callback.denied': 'Google sign-in was cancelled or denied.',
-  'auth.callback.invalid': 'Sign-in response was invalid or expired. Try again.',
-  'auth.callback.back': 'Back to sign-in',
   'auth.notConfigured.title': 'Google Sign-In is not configured',
   'auth.notConfigured.body': 'Set VITE_GOOGLE_CLIENT_ID in .env and restart the dev server.',
 

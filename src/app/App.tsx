@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { SignInDialog } from '../components/widgets/sign-in-dialog'
 import { Toasts } from '../components/widgets/toasts'
-import { AuthCallback } from '../routes/AuthCallback'
 import { Filters } from '../routes/Filters'
 import { Inbox } from '../routes/Inbox'
 import { Insights } from '../routes/Insights'
@@ -22,7 +21,6 @@ export function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <Routes>
-          <Route path="/auth/callback" element={<AuthCallback />} />
           <Route element={<AppShell />}>
             <Route path="/" element={<Inbox />} />
             <Route path="/j/:id" element={<Report />} />
