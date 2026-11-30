@@ -11,11 +11,6 @@ interface ErrorBoundaryState {
   failed: boolean
 }
 
-/*
- * Last-resort net for render-time crashes (e.g. a malformed report from the
- * backend). Event-handler and async errors never reach it — those go through
- * toasts in the store.
- */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { failed: false }
 

@@ -42,7 +42,6 @@ export interface AppState {
 
 const initialSession = getSession()
 
-// Guests have nothing to load, so their (empty) inbox counts as loaded.
 let state: AppState = {
   session: initialSession,
   signInOpen: false,
@@ -73,8 +72,6 @@ export function useAppState(): AppState {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
 
-/* --------------------------------- toasts ---------------------------------- */
-
 let toastId = 0
 
 export function pushToast(
@@ -90,8 +87,6 @@ export function pushToast(
 export function dismissToast(id: number) {
   set({ toasts: state.toasts.filter((t) => t.id !== id) })
 }
-
-/* ------------------------------- job updates -------------------------------- */
 
 function upsertJob(job: Job) {
   const index = state.jobs.findIndex((j) => j.posting.id === job.posting.id)
@@ -137,8 +132,6 @@ function applyEvent(event: JobEvent) {
   }
 }
 
-/* ---------------------------------- boot ------------------------------------ */
-
 let booted = false
 
 export function boot() {
@@ -148,12 +141,9 @@ export function boot() {
   transport.subscribe(applyEvent)
   transport.onStateChange((connection) => {
     set({ connection })
-    // `open` means the socket is authorised; events sent before that were
-    // missed, so catch up from the REST list every time.
     if (connection === 'open') void resyncJobs()
   })
   setUnauthorizedHandler((rejectedToken) => {
-    // A rejection for a token we have already replaced or dropped is stale.
     if (getToken() === rejectedToken) endSession(t('auth.sessionExpired'))
   })
 
@@ -164,7 +154,6 @@ async function startWorkspace(session: AuthSession) {
   transport.start(session.accessToken)
   try {
     const [jobs, profile] = await Promise.all([api.listJobs(), api.getProfile()])
-    // The user may have signed out (or in as someone else) while we waited.
     if (state.session?.accessToken !== session.accessToken) return
     set({ jobs, profile, jobsLoaded: true })
   } catch (err) {
@@ -174,13 +163,6 @@ async function startWorkspace(session: AuthSession) {
   }
 }
 
-/* ---------------------------------- auth ------------------------------------ */
-
-/*
- * Exchanges a Google ID token for our session. First sign-in doubles as
- * registration: the backend creates the account. Rethrows so the sign-in
- * dialog can show the error inline, next to the button.
- */
 export async function signInWithGoogle(idToken: string) {
   const session = await api.loginWithGoogle(idToken)
   saveSession(session)
@@ -236,11 +218,7 @@ export async function loadResume() {
   }
 }
 
-/* --------------------------------- actions ---------------------------------- */
-
 export async function submitPostings(input: string) {
-  // Guests may look around freely; the account is asked for only here, when
-  // there is something to analyse. The typed text stays in the composer.
   if (!state.session) {
     openSignIn()
     throw new AuthRequiredError()
@@ -255,14 +233,6 @@ export async function submitPostings(input: string) {
     throw err
   }
 }
-
-/*
- * The three below are fire-and-forget from every call site: a row button has
- * nothing to do with a failure beyond the toast already raised here. They
- * resolve rather than rethrow, so `void action()` cannot leave an unhandled
- * rejection behind. The save actions further down do rethrow — their callers
- * await them and drive a spinner off the result.
- */
 
 export async function retryJob(id: string) {
   try {
@@ -289,8 +259,6 @@ export async function overrideCoverage(
 ) {
   try {
     await api.overrideCoverage(jobId, requirementId, coverage)
-    // The recomputed report normally arrives as `job.done` over the socket, but
-    // the socket may be down — fetch it directly so the UI never stays stale.
     const job = await api.getJob(jobId)
     if (job) upsertJob(job)
   } catch (err) {
@@ -320,8 +288,6 @@ export async function saveResume(text: string, source?: ResumeSource): Promise<R
     throw err
   }
 }
-
-/* -------------------------------- selectors --------------------------------- */
 
 export function selectVisibleJobs(jobs: Job[]): Job[] {
   return jobs.filter((j) => !j.archived)

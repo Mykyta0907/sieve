@@ -2,7 +2,6 @@ import { API_BASE_URL } from './http'
 import type { ConnectionState, JobEvent } from './types'
 
 export interface Transport {
-  /** Opens the socket and authorises it with the access token; reconnects on drops. */
   start(token: string): void
   stop(): void
   subscribe(listener: (event: JobEvent) => void): () => void
@@ -73,8 +72,6 @@ function createWebSocketTransport(url: string): Transport {
     const ws = new WebSocket(url)
     socket = ws
 
-    // Browsers cannot set headers on a WebSocket, so the backend expects the
-    // token as the first message and answers `auth.ok` — only then is it live.
     ws.addEventListener('open', () => {
       ws.send(JSON.stringify({ event: 'auth', data: { token: authToken } }))
     })
@@ -94,7 +91,6 @@ function createWebSocketTransport(url: string): Transport {
     })
 
     ws.addEventListener('close', (closed: CloseEvent) => {
-      // `stop()` or a newer `start()` replaced this socket — nothing to do.
       if (socket !== ws) return
       setState('closed')
 

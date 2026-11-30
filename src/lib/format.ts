@@ -4,7 +4,6 @@ import type { CoverageState, Job, MatchReport, Verdict } from "../api/types";
 import type { PillTone } from "../components/ui/pill.tsx";
 import type { IconName } from "../components/ui/icon.tsx";
 
-
 function parseIso(iso: string): Date | null {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? null : date;
@@ -38,8 +37,6 @@ export function hostnameOf(url?: string): string | null {
   return new URL(safe).hostname.replace(/^www\./, "") || null;
 }
 
-/* --------------------------------- verdicts --------------------------------- */
-
 export const VERDICT_TONE: Record<Verdict, PillTone> = {
   strong: "ok",
   worth: "warn",
@@ -55,8 +52,6 @@ export const VERDICT_ICON: Record<Verdict, IconName> = {
 export function verdictMeterTone(verdict: Verdict): "ok" | "warn" | "bad" {
   return verdict === "strong" ? "ok" : verdict === "worth" ? "warn" : "bad";
 }
-
-/* --------------------------------- coverage --------------------------------- */
 
 export const COVERAGE_TONE: Record<CoverageState, PillTone> = {
   have: "ok",
@@ -75,8 +70,6 @@ export const COVERAGE_ORDER: CoverageState[] = [
   "partial",
   "missing",
 ];
-
-/* ----------------------------------- jobs ----------------------------------- */
 
 export function missingMustCount(report: MatchReport): number {
   return report.requirements.filter((r) => r.kind === "must" && r.coverage === "missing")

@@ -5,7 +5,6 @@ import type { IconName } from '../ui/icon'
 import { EmptyState } from '../ui/empty-state'
 import { Panel } from '../ui/panel'
 
-/** Placeholder for screens that only make sense with an account. */
 export function SignInGate({ icon }: { icon: IconName }) {
   return (
     <Panel flush>

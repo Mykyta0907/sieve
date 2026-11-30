@@ -1,9 +1,5 @@
 import { t } from '../i18n'
 
-/*
- * Minimal typings for the slice of Google Identity Services we use:
- * https://developers.google.com/identity/gsi/web/reference/js-reference
- */
 interface CredentialResponse {
   credential?: string
 }
@@ -48,7 +44,6 @@ function loadGoogleIdentity(): Promise<GoogleIdApi> {
     script.onerror = () => reject(new Error(t('auth.scriptFailed')))
     document.head.append(script)
   }).catch((err: unknown) => {
-    // Let the next attempt retry instead of caching the failure forever.
     loading = undefined
     throw err
   })
@@ -63,11 +58,6 @@ interface MountOptions {
   onCredential: (idToken: string) => void
 }
 
-/*
- * `initialize` must run once per page (later calls reset the config), so the
- * first `onCredential` wins — pass a stable function. The button itself can be
- * re-rendered freely, e.g. when the theme changes.
- */
 export async function mountGoogleButton(
   parent: HTMLElement,
   { dark, width, onCredential }: MountOptions,
@@ -103,11 +93,6 @@ function randomToken(): string {
   return crypto.randomUUID()
 }
 
-/*
- * Full-page redirect flow — the fallback when the GSI popup is blocked.
- * Google sends the user back to AUTH_CALLBACK_PATH with `#id_token=…&state=…`.
- * The redirect URI must be listed in "Authorized redirect URIs" in Google Cloud Console.
- */
 export function startGoogleRedirect(): void {
   const state = randomToken()
   sessionStorage.setItem(STATE_KEY, state)
@@ -124,7 +109,6 @@ export function startGoogleRedirect(): void {
   window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params}`)
 }
 
-/** Reads and validates the redirect result. Throws a user-facing Error on failure. */
 export function readGoogleRedirectResult(hash: string): string {
   const params = new URLSearchParams(hash.replace(/^#/, ''))
   const expectedState = sessionStorage.getItem(STATE_KEY)

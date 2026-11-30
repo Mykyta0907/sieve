@@ -13,7 +13,6 @@ import { coveredCount, hostnameOf, kindCount, missingMustCount, verdictMeterTone
 import { safeHttpUrl } from "../lib/url";
 import { overrideCoverage, pushToast, retryJob, setJobArchived, useAppState } from "../store/store";
 
-
 const STAGES: JobStage[] = [
   "fetching",
   "extracting",
@@ -121,8 +120,6 @@ function ReportHead({ job }: { job: Job }) {
   );
 }
 
-/* ---------------------------------- states ---------------------------------- */
-
 function WaitingState({ job }: { job: Job }) {
   const activeIndex = job.stage ? STAGES.indexOf(job.stage) : -1;
   const queued = job.status === "QUEUED";
@@ -206,8 +203,6 @@ function FailedState({ job }: { job: Job }) {
       </Panel>
   );
 }
-
-/* ----------------------------------- body ----------------------------------- */
 
 function ReportBody({ job, report }: { job: Job; report: MatchReport }) {
   const navigate = useNavigate();
